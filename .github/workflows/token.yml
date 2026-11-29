@@ -13,12 +13,27 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
+          FB_APP_ID: ${{ secrets.FB_APP_ID }}
+          FB_APP_SECRET: ${{ secrets.FB_APP_SECRET }}
           REPO: ${{ github.repository }}
         run: |
+          campo() { python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('$1','') or '')"; }
+          # 1) Token de inicio de sesión de Instagram (IGAA...)
           r=$(curl -sS "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$IG_TOKEN")
-          nuevo=$(echo "$r" | python3 -c "import json,sys;print(json.load(sys.stdin).get('access_token',''))")
-          if [ -z "$nuevo" ]; then echo "No se pudo renovar el token:"; echo "$r" | sed "s/$IG_TOKEN/***/g"; exit 1; fi
+          nuevo=$(echo "$r" | campo access_token)
+          # 2) Token de inicio de sesión unificado / Facebook (EAA...): se alarga con el intercambio de Facebook
+          if [ -z "$nuevo" ]; then
+            if [ -n "$FB_APP_ID" ] && [ -n "$FB_APP_SECRET" ]; then
+              r=$(curl -sS -G "https://graph.facebook.com/v23.0/oauth/access_token" \
+                --data-urlencode "grant_type=fb_exchange_token" --data-urlencode "client_id=$FB_APP_ID" \
+                --data-urlencode "client_secret=$FB_APP_SECRET" --data-urlencode "fb_exchange_token=$IG_TOKEN")
+              nuevo=$(echo "$r" | campo access_token)
+            else
+              echo "::warning::El token es de Facebook (inicio de sesión unificado). Para renovarlo crea los secretos FB_APP_ID y FB_APP_SECRET (developers.facebook.com → tu app → Configuración → Básica)."
+            fi
+          fi
+          if [ -z "$nuevo" ]; then echo "No se pudo renovar el token:"; echo "$r" | sed "s/$IG_TOKEN/***/g;s/${FB_APP_SECRET:-___}/***/g"; exit 1; fi
           echo "::add-mask::$nuevo"
-          dias=$(echo "$r" | python3 -c "import json,sys;print(int(json.load(sys.stdin).get('expires_in',0))//86400)")
-          echo "Token renovado: válido $dias días más."
-          if [ -n "$GH_TOKEN" ]; then printf '%s' "$nuevo" | gh secret set IG_TOKEN --repo "$REPO" && echo "Guardado en el secreto IG_TOKEN."; else echo "Sin GH_PAT: no se guarda el token nuevo (si cambia, renuévalo a mano)."; fi
+          dias=$(( $(echo "$r" | campo expires_in | sed 's/^$/0/') / 86400 ))
+          echo "Token renovado: válido $dias días más (0 = sin caducidad informada)."
+          if [ -n "$GH_TOKEN" ]; then printf '%s' "$nuevo" | gh secret set IG_TOKEN --repo "$REPO" && echo "Guardado en el secreto IG_TOKEN."; else echo "Sin GH_PAT: no se guarda el token nuevo."; fi
