@@ -7,7 +7,7 @@ Este repositorio publica solo en @extrapass.hoop 5 veces por semana y fabrica el
 | Lunes | Reel: una jugada animada de principio a fin |
 | Martes a viernes | Reels que se alternan: cómo atacar una cobertura del bloqueo directo (show, drop, cambio, ice o 2x1) y «misma jugada, dos finales» |
 
-Todos los textos acaban pidiendo comentar «PIZARRA»: a quien comente, mándale el enlace de la jugada por mensaje directo.
+Los reels llevan voz automática (Piper, castellano, sin conexión ni claves) y subtítulos palabra a palabra. Todos los textos acaban pidiendo comentar «PIZARRA»: a quien comente, mándale el enlace de la jugada por mensaje directo.
 
 Todo sale de las jugadas reales de `app/pizarra.html`, con los dibujos de la propia app y los textos y fuentes de cada ficha.
 
@@ -49,6 +49,8 @@ El token dura 60 días. El proceso de los lunes lo renueva; para que además gua
 Si sale bien, ya está: desde ese momento publica solo.
 
 ## Cosas útiles
+
+- **TikTok:** abre `https://deivid9823.github.io/extrapass-auto/tiktok.html` en el móvil: tienes el reel del día para descargar y el texto para copiar. Se sube a mano con un sonido en tendencia.
 
 - **Ver qué sale y cuándo:** `contenido/calendario.json`. Cada post está en su carpeta, con `texto.txt` (el pie de foto).
 - **Quitar o cambiar un post:** edita su `texto.txt`, cambia sus imágenes, o borra su entrada de `calendario.json`.

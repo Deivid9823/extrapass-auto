@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hoy en TikTok · Extra Pass</title>
+<style>
+:root{--bg:#10161A;--panel:#1B2530;--fg:#F6F2E9;--muted:#8A96A3;--o:#F05A24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px max(16px,env(safe-area-inset-left)) 40px}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.5rem;margin:4px 0 0}
+.sub{color:var(--muted);margin:0}
+nav{display:flex;gap:8px;align-items:center}
+nav button{flex:none}
+nav span{flex:1;text-align:center;font-weight:700}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #2E3A44;background:var(--panel);color:var(--fg);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.pri{background:var(--o);border-color:var(--o);color:#10161A}
+video{width:100%;border-radius:14px;background:#000;aspect-ratio:9/16}
+textarea{width:100%;min-height:230px;border-radius:12px;border:1px solid #2E3A44;background:var(--panel);color:var(--fg);padding:12px;font:inherit;font-size:.95rem}
+ol{margin:0;padding-left:20px;color:var(--muted)}
+.empty{background:var(--panel);border-radius:14px;padding:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div><h1>Hoy en TikTok</h1><p class="sub">El reel del día listo para subir a mano.</p></div>
+  <nav><button id="prev" aria-label="Día anterior">←</button><span id="dia"></span><button id="next" aria-label="Día siguiente">→</button></nav>
+  <div id="out"></div>
+  <ol>
+    <li>Pulsa <b>Descargar vídeo</b>.</li>
+    <li>Pulsa <b>Copiar texto</b>.</li>
+    <li>En TikTok: <b>+</b> → Subir → elige el vídeo → <b>Sonidos</b>: un sonido en tendencia con el volumen bajo (la voz debe oírse).</li>
+    <li>Pega el texto y publica entre las 19:00 y las 21:00.</li>
+  </ol>
+</main>
+<script>
+const TAGS = '#baloncesto #basket #entrenadordebaloncesto #tacticabaloncesto #extrapass';
+const fmt = d => d.toISOString().slice(0, 10);
+const hoyMadrid = () => new Date(new Date().toLocaleString('en-US', {timeZone: 'Europe/Madrid'}));
+let dia = hoyMadrid(), cal = [];
+function tiktok(t){
+  const parts = t.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).filter(s => !s.startsWith('#') && !/beta gratis/i.test(s) && !/^📚/.test(s) && !/^🔑/.test(s) && !/^⚠️/.test(s));
+  return parts.slice(0, 4).join('\n\n') + '\n\nPizarra gratis: enlace en el perfil\n\n' + TAGS;
+}
+async function show(){
+  const f = fmt(new Date(Date.UTC(dia.getFullYear(), dia.getMonth(), dia.getDate())));
+  document.getElementById('dia').textContent = dia.toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'});
+  const out = document.getElementById('out');
+  const it = cal.find(x => x.fecha === f && x.formato === 'reel');
+  if(!it){ out.innerHTML = '<div class="empty">Este día no hay reel en el calendario.</div>'; return; }
+  const base = 'contenido/' + encodeURIComponent(it.carpeta) + '/';
+  let txt = ''; try { txt = await (await fetch(base + 'texto.txt', {cache: 'no-store'})).text(); } catch(e){}
+  out.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
+    <b>${it.titulo.replace(/[<>&]/g, '')}</b>
+    <video controls playsinline preload="metadata" src="${base}reel.mp4"></video>
+    <a class="btn pri" href="${base}reel.mp4" download="extrapass_${f}.mp4">⬇ Descargar vídeo</a>
+    <textarea id="txt"></textarea>
+    <button id="copy">📋 Copiar texto</button></div>`;
+  const ta = document.getElementById('txt'); ta.value = tiktok(txt);
+  document.getElementById('copy').onclick = async e => { try { await navigator.clipboard.writeText(ta.value); e.target.textContent = '✓ Copiado'; } catch(_) { ta.select(); document.execCommand('copy'); e.target.textContent = '✓ Copiado'; } };
+}
+document.getElementById('prev').onclick = () => { dia.setDate(dia.getDate() - 1); show(); };
+document.getElementById('next').onclick = () => { dia.setDate(dia.getDate() + 1); show(); };
+fetch('contenido/calendario.json', {cache: 'no-store'}).then(r => r.json()).then(c => { cal = c; show(); })
+  .catch(() => { document.getElementById('out').innerHTML = '<div class="empty">No puedo leer el calendario.</div>'; });
+</script>
+</body>
+</html>

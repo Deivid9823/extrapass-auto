@@ -32,6 +32,12 @@ jobs:
           npm install --no-save playwright@1.48.2
           npx playwright install --with-deps chromium
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter || sudo apt-get install -y -qq ffmpeg
+      - name: Voz automática (Piper, castellano)
+        if: steps.falta.outputs.si == '1'
+        run: |
+          pip install -q piper-tts
+          mkdir -p tools/voz
+          for f in onnx onnx.json; do curl -sSL -o tools/voz/es_ES-davefx-medium.$f "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.$f"; done
       - name: Generar
         if: steps.falta.outputs.si == '1'
         run: node tools/generar.js ${{ inputs.semanas || '4' }}
