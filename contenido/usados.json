@@ -1,7 +1,11 @@
 {
  "jugada": [
   "Pasar y cortar",
-  "Contraataque en tres calles"
+  "Contraataque en tres calles",
+  "Saque de fondo «Box»",
+  "Contra zona 2-3: sobrecarga",
+  "Ascensor (elevator doors)",
+  "Puerta atrás desde el poste alto"
  ],
  "cobertura": [
   "Cuernos con bloqueo directo|blitz",
@@ -12,7 +16,15 @@
   "iverson-pm",
   "floppy-t1",
   "eagle-t1",
-  "miller-131"
+  "miller-131",
+  "122-lc",
+  "ucla-t3",
+  "flex-t3",
+  "dho-t3",
+  "carolina-t4",
+  "drag2-t4",
+  "pistol-t4",
+  "zipper-t4"
  ],
  "reel": [
   "Cuernos con bloqueo directo|blitz",
@@ -20,7 +32,23 @@
   "serie:iverson-pm",
   "serie:floppy-t1",
   "Bloqueo directo con esquina vacía|drop",
-  "serie:miller-131"
+  "serie:miller-131",
+  "Bloqueo directo en transición (drag)|blitz",
+  "serie:122-lc",
+  "Continuación corta ante el 2x1|show",
+  "serie:ucla-t3",
+  "Un bloqueo y esquina|drop",
+  "serie:flex-t3",
+  "Pick and pop del 4|switch",
+  "serie:dho-t3",
+  "Rechazo y sello|ice",
+  "serie:carolina-t4",
+  "Cambio de ángulo (Varejao)|blitz",
+  "serie:drag2-t4",
+  "Iverson a esquina vacía|show",
+  "serie:pistol-t4",
+  "Última posesión: 1-4 alto|drop",
+  "serie:zipper-t4"
  ],
- "ultimo": "2026-12-01"
+ "ultimo": "2026-12-29"
 }
