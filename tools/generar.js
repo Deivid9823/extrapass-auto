@@ -11,7 +11,10 @@ const OUT = path.join(ROOT, 'contenido');
 const MARCA = path.join(__dirname, 'marca');
 const SEMANAS = +(process.argv[2] || 4);
 const HORA = '20:00';
-const PLAN = {1: ['carrusel', 'jugada'], 2: ['reel', null], 3: ['carrusel', 'cobertura'], 4: ['reel', null], 5: ['carrusel', 'lectura']};
+// 5 reels por semana: los reels llegan a gente nueva; los carruseles casi no se ven.
+const PLAN = {1: ['reel', 'jugada'], 2: ['reel', null], 3: ['reel', null], 4: ['reel', null], 5: ['reel', null]};
+const COMENTA = 'Comenta «PIZARRA» y te paso esta jugada animada para tu equipo 👇';
+const hookLines = (t, max = 17) => { const out = []; let cur = ''; for(const w of t.split(' ')){ const tt = cur ? cur + ' ' + w : w; if(tt.length > max && cur){ out.push(cur); cur = w; } else cur = tt; } if(cur) out.push(cur); return out; };
 const COV = {show: 'Show', drop: 'Drop', switch: 'Cambio', ice: 'Ice', blitz: '2x1'};
 const COV_TXT = {show: 'la bloqueadora sale a cortar el bote', drop: 'la del bloqueo se hunde a proteger el aro', switch: 'cambian en el bloqueo', ice: 'no te dejan usar el bloqueo', blitz: 'te hacen 2x1 al balón'};
 const COV_HOOK = {show: ['Te enseñan', 'show al bote.', '¿Y ahora?'], drop: ['Se hunde', 'la del bloqueo.', '¿Y ahora?'], switch: ['Si cambian', 'en el bloqueo…', 'castígalo'], ice: ['No te dejan', 'usar el bloqueo.', '¿Y ahora?'], blitz: ['Te hacen 2x1', 'al balón.', '¿Y ahora?']};
@@ -130,20 +133,28 @@ window.pizarraPDF = {`;
     let tipo = tipo0, titulo = '', texto = '', piezas = 0, dir;
     const mk = () => { dir = path.join(OUT, `${fecha(d)}_${DIA_TXT[d.getUTCDay()]}_${formato}_${tipo}_${slug(titulo)}`); fs.mkdirSync(dir, {recursive: true}); };
     if(formato === 'reel'){
-      tipo = reelTurn % 2 === 0 ? 'cobertura' : 'lectura'; if(tipo === 'lectura' && !pickSerie()) tipo = 'cobertura';
+      let pc = null;
+      if(tipo0 === 'jugada') tipo = 'jugada';
+      else { tipo = reelTurn % 2 === 0 ? 'cobertura' : 'lectura'; if(tipo === 'lectura' && !pickSerie()) tipo = 'cobertura'; reelTurn++; }
+      if(tipo === 'cobertura'){ pc = pickCob(); if(!pc) tipo = pickSerie() ? 'lectura' : 'jugada'; }
       let spec;
-      if(tipo === 'cobertura'){ const pc = pickCob(); if(!pc) break; const [p, c] = pc; usados.reel.push(p.name + '|' + c); titulo = `${p.name} contra ${COV[c]}`;
+      if(tipo === 'jugada'){ const p = pickJugada(); if(!p) break; usados.jugada.push(p.name); titulo = p.name; const f = p.ficha;
+        const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); spec = {hook: hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
+        texto = `${p.name} 🏀\n\n${f.busca}${f.defensa ? ' · contra ' + f.defensa.toLowerCase() : ''}.\n\n` + p.notes.slice(1).map((t, k) => `${k + 1}️⃣ ${t}`).join('\n') +
+          `\n\n🔑 Claves\n` + (f.claves || []).map(c => '• ' + c).join('\n') + (f.error ? `\n\n⚠️ Error típico: ${f.error}` : '') + (f.origen ? `\n\n📚 ${f.origen}` : '') +
+          `\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio\n\n${TAGS[p.sit] || ''} ${BASE_TAGS}`;
+      } else if(tipo === 'cobertura'){ const [p, c] = pc; usados.reel.push(p.name + '|' + c); titulo = `${p.name} contra ${COV[c]}`;
         spec = {hook: COV_HOOK[c], segments: [{play: p.name, cov: c}]};
         const k = await app.evaluate(([i, c]) => pizarraPost.counter(i, c), [p.i, c]);
         const notes = k.frames.slice(Math.max(1, k.u)).map(f => f[0]).filter(Boolean);
         texto = `Te defienden el bloqueo directo con ${COV[c].toLowerCase()}: ${COV_TXT[c]}. ¿Qué haces? 👀\n\n` + notes.map((t, j) => `${j + 1}️⃣ ${t}`).join('\n') +
-          `\n\nJugada: ${p.name}.\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n#pickandroll #bloqueodirecto ${BASE_TAGS}`;
+          `\n\nJugada: ${p.name}.\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n#pickandroll #bloqueodirecto ${BASE_TAGS}`;
       } else { const s = pickSerie(); usados.lectura.push(s); usados.reel.push('serie:' + s);
         const sib = L.filter(p => p.serie === s).slice(0, 2), p0 = sib[0], bA = p0.branchAt || 1, base = p0.name.split(' · ')[0]; titulo = base + ' dos finales';
         spec = {hook: ['Misma jugada.', 'Dos finales.', '¿Cuál eliges?'], segments: [{play: p0.name, from: 1, to: bA}].concat(sib.map(p => ({play: p.name, from: bA + 1, numStart: bA + 1, title: ('Si ' + (p.read || '').charAt(0).toLowerCase() + (p.read || '').slice(1)).slice(0, 34)})))};
         texto = `${base}: misma jugada, dos finales. ¿Cuál eliges? 🤔\n\n` + sib.map((p, j) => `${j + 1}️⃣ ${p.read} → ${p.name.split(' · ')[1] || p.fin}`).join('\n') +
-          (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nEn Extra Pass tus jugadoras practican esta lectura con un quiz. Beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
-      reelTurn++; mk();
+          (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\n${COMENTA}\n\nEn Extra Pass tus jugadoras practican esta lectura con un quiz. Beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
+      mk();
       const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(spec));
       execFileSync('node', [path.join(__dirname, 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1;
     } else {

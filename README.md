@@ -2,19 +2,18 @@
 
 Este repositorio publica solo en @extrapass.hoop 5 veces por semana y fabrica el contenido nuevo sin que tengas que tocar nada.
 
-| Día | Qué se publica (20:00) |
+| Día | Qué se publica (entre 18:00 y 21:00) |
 |---|---|
-| Lunes | Carrusel: una jugada con sus pasos, claves y lectura |
-| Martes | Reel: respuesta a una defensa del bloqueo directo o «misma jugada, dos finales» |
-| Miércoles | Carrusel: cómo atacar una defensa del bloqueo directo (show, drop, cambio, ice o 2x1) |
-| Jueves | Reel |
-| Viernes | Carrusel: una jugada con varios finales según la defensa |
+| Lunes | Reel: una jugada animada de principio a fin |
+| Martes a viernes | Reels que se alternan: cómo atacar una cobertura del bloqueo directo (show, drop, cambio, ice o 2x1) y «misma jugada, dos finales» |
+
+Todos los textos acaban pidiendo comentar «PIZARRA»: a quien comente, mándale el enlace de la jugada por mensaje directo.
 
 Todo sale de las jugadas reales de `app/pizarra.html`, con los dibujos de la propia app y los textos y fuentes de cada ficha.
 
 ## Cómo funciona
 
-- `.github/workflows/publicar.yml`: cada día a las 20:00 (21:00 en verano) mira `contenido/calendario.json` y publica lo que toca. Apunta lo publicado en `contenido/publicados.json`.
+- `.github/workflows/publicar.yml`: 4 veces cada tarde mira (solo publica de 18:00 a 23:59, hora de España, porque GitHub a veces retrasa horas las ejecuciones) `contenido/calendario.json` y publica lo que toca. Apunta lo publicado en `contenido/publicados.json`.
 - `.github/workflows/generar.yml`: cada domingo comprueba si queda contenido para menos de 2 semanas y, si es así, genera 4 semanas más.
 - `.github/workflows/token.yml`: cada lunes renueva el permiso de Instagram para que no caduque.
 - Las imágenes y vídeos se sirven desde GitHub Pages, que es de donde Instagram los descarga.

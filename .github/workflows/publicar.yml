@@ -1,7 +1,12 @@
 name: Publicar en Instagram
 on:
   schedule:
-    - cron: "0 19 * * *"      # 20:00 en España en invierno (21:00 en verano)
+    # GitHub retrasa a veces horas las ejecuciones programadas (antes salían de madrugada).
+    # Se lanza 4 veces por la tarde; publicar.py solo publica de 18:00 a 23:59 (España) y nunca repite.
+    - cron: "41 16 * * *"     # 17:41 en invierno
+    - cron: "41 17 * * *"     # 18:41
+    - cron: "41 18 * * *"     # 19:41
+    - cron: "41 19 * * *"     # 20:41
   workflow_dispatch:
     inputs:
       fecha:
@@ -19,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Traer lo último (por si otra ejecución acaba de publicar)
+        run: git pull --ff-only
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

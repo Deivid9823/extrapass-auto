@@ -22,6 +22,7 @@ if not IG_USER_ID and _idf.exists():
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
 PRUEBA = os.environ.get("PRUEBA") == "1"
+DESDE = int(os.environ.get("DESDE_HORA", "18"))
 
 
 def api(method, path, _quiet=False, **params):
@@ -73,7 +74,13 @@ def main():
         uid = IG_USER_ID
         me = api("GET", uid, fields="username")
     print(f"Cuenta: @{me.get('username')}")
-    hoy = os.environ.get("FECHA") or datetime.datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
+    ahora = datetime.datetime.now(ZoneInfo("Europe/Madrid"))
+    hoy = os.environ.get("FECHA") or ahora.date().isoformat()
+    # GitHub retrasa a veces horas las ejecuciones programadas: solo se publica de 18:00 a 23:59 (hora de España).
+    # Así nunca sale un post de madrugada; el workflow se lanza varias veces por la tarde por si alguna se retrasa.
+    if not os.environ.get("FECHA") and not PRUEBA and not (DESDE <= ahora.hour <= 23):
+        print(f"Son las {ahora:%H:%M} en España: fuera de la franja de publicación ({DESDE}:00-23:59).")
+        return
     cal = json.loads((CONT / "calendario.json").read_text(encoding="utf-8"))
     pubf = CONT / "publicados.json"
     pub = json.loads(pubf.read_text(encoding="utf-8")) if pubf.exists() else {}
