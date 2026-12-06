@@ -1,6 +1,6 @@
 /* Genera el contenido de Instagram de Extra Pass a partir de las jugadas reales de app/pizarra.html.
    Uso: node tools/generar.js [semanas=4] [inicio=AAAA-MM-DD]
-   Semana tipo:  5 reels · lun jugada completa · mar-vie se alternan coberturas del bloqueo directo y «¿Qué harías? A/B/C» (lecturas por episodios)
+   Semana tipo:  7 reels · sáb y lun jugada completa · resto se alternan coberturas del bloqueo directo y «¿Qué harías? A/B/C» (lecturas por episodios)
    Salida: contenido/AAAA-MM-DD_dia_tipo_jugada/ (01.jpg… o reel.mp4, y texto.txt) y contenido/calendario.json
    contenido/usados.json recuerda lo ya generado para no repetir jugadas. */
 const {chromium} = require('playwright');
@@ -12,7 +12,9 @@ const MARCA = path.join(__dirname, 'marca');
 const SEMANAS = +(process.argv[2] || 4);
 const HORA = '20:00';
 // 5 reels por semana: los reels llegan a gente nueva; los carruseles casi no se ven.
-const PLAN = {1: ['reel', 'jugada'], 2: ['reel', null], 3: ['reel', null], 4: ['reel', null], 5: ['reel', null]};
+const PLAN = {1: ['reel', 'jugada'], 2: ['reel', null], 3: ['reel', null], 4: ['reel', null], 5: ['reel', null], 6: ['reel', 'jugada'], 0: ['reel', null]};
+// Equipos y entrenadores que salen en las fichas: el titular del reel los nombra ("La jugada de los Warriors").
+const EQUIPOS = [['Real Madrid', 'del Real Madrid'], ['Valencia', 'del Valencia'], ['Celtics', 'de los Celtics'], ['Warriors', 'de los Warriors'], ['Spurs', 'de los Spurs'], ['Grizzlies', 'de los Grizzlies'], ['Suns', 'de los Suns'], ['Princeton', 'de Princeton'], ['Euroliga', 'de la Euroliga'], ['NBA', 'de la NBA']];
 const COMENTA = 'Comenta «PIZARRA» y te paso esta jugada animada para tu equipo 👇';
 const hookLines = (t, max = 17) => { const out = []; let cur = ''; for(const w of t.split(' ')){ const tt = cur ? cur + ' ' + w : w; if(tt.length > max && cur){ out.push(cur); cur = w; } else cur = tt; } if(cur) out.push(cur); return out; };
 const COV = {show: 'Show', drop: 'Drop', switch: 'Cambio', ice: 'Ice', blitz: '2x1'};
@@ -139,7 +141,7 @@ window.pizarraPDF = {`;
       if(tipo === 'cobertura'){ pc = pickCob(); if(!pc) tipo = pickSerie() ? 'lectura' : 'jugada'; }
       let spec;
       if(tipo === 'jugada'){ const p = pickJugada(); if(!p) break; usados.jugada.push(p.name); titulo = p.name; const f = p.ficha;
-        const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); spec = {hook: hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
+        const eq = EQUIPOS.find(([k]) => (f.origen || '').includes(k)); const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); spec = {hook: eq ? ['La jugada', eq[1], hl[0] + (hl.length > 1 ? '…' : '')] : hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
         texto = `${p.name} 🏀\n\n${f.busca}${f.defensa ? ' · contra ' + f.defensa.toLowerCase() : ''}.\n\n` + p.notes.slice(1).map((t, k) => `${k + 1}️⃣ ${t}`).join('\n') +
           `\n\n🔑 Claves\n` + (f.claves || []).map(c => '• ' + c).join('\n') + (f.error ? `\n\n⚠️ Error típico: ${f.error}` : '') + (f.origen ? `\n\n📚 ${f.origen}` : '') +
           `\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio\n\n${TAGS[p.sit] || ''} ${BASE_TAGS}`;

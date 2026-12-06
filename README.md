@@ -1,11 +1,11 @@
 # Extra Pass · Instagram automático
 
-Este repositorio publica solo en @extrapass.hoop 5 veces por semana y fabrica el contenido nuevo sin que tengas que tocar nada.
+Este repositorio publica solo en @extrapass.hoop cada día (7 reels por semana) y fabrica el contenido nuevo sin que tengas que tocar nada.
 
 | Día | Qué se publica (entre 18:00 y 21:00) |
 |---|---|
-| Lunes | Reel: una jugada animada de principio a fin |
-| Martes a viernes | Reels que se alternan: cómo atacar una cobertura del bloqueo directo (show, drop, cambio, ice o 2x1) y «¿Y tú qué harías? A/B/C» (la jugada se para en la lectura, tres opciones, cuenta atrás y respuesta; por episodios) |
+| Lunes y sábado | Reel: una jugada animada de principio a fin (si la ficha cita un equipo, el titular lo nombra: «La jugada de los Warriors») |
+| Resto de días | Reels que se alternan: cómo atacar una cobertura del bloqueo directo (show, drop, cambio, ice o 2x1) y «¿Y tú qué harías? A/B/C» (la jugada se para en la lectura, tres opciones, cuenta atrás y respuesta; por episodios) |
 
 Los reels llevan voz automática (Piper, castellano, sin conexión ni claves) y subtítulos palabra a palabra. Todos los textos acaban pidiendo comentar «PIZARRA»: a quien comente, mándale el enlace de la jugada por mensaje directo.
 
