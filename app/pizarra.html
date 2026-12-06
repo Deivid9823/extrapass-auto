@@ -158,6 +158,7 @@ body.quiz #planPill{display:none}
     <div class="brand"><i aria-hidden="true"></i>Extra Pass</div>
     <span class="pill" id="planPill">Gratis</span>
     <span class="sp"></span>
+    <button class="btn" id="demoBtn" hidden>▶ Cómo funciona</button>
     <button class="btn" id="libBtn">📚 Mis jugadas</button>
     <button class="btn" id="proBtn">Pro</button>
   </header>
@@ -199,6 +200,7 @@ const LICENSE_ENDPOINT = "";   // URL del Worker que valida la clave de Gumroad 
 const BUY_URL = "";            // página de Gumroad de la suscripción
 const BETA = false;            // beta gratis: todo abierto, sin cobro
 const WAITLIST_URL = "";       // formulario de la lista de espera (beta)
+const DEMO_URL = "";           // vídeo de 30 s que enseña la app (lo pone make_release.py si existe release/demo.mp4)
 const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.147.0/", THREE_URL = THREE_BASE+"build/three.min.js";
 const THREE_EXTRAS = ["shaders/CopyShader.js","shaders/LuminosityHighPassShader.js","shaders/GammaCorrectionShader.js","postprocessing/Pass.js","postprocessing/EffectComposer.js","postprocessing/MaskPass.js","postprocessing/RenderPass.js","postprocessing/ShaderPass.js","postprocessing/UnrealBloomPass.js"].map(f => THREE_BASE+"examples/js/"+f);
 /* Ciclos de movimiento sacados de captura real. Datos: mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database, financiada por NSF EIA-0196217). */
@@ -2558,6 +2560,16 @@ window.pizarraDbg = {near:(nm) => { const p = clone(ALL.find(x => x.name === nm)
       for(let a = 0; a < 10; a++) for(let b = a+1; b < 10; b++){ const d = dist(pts[a], pts[b]); if(d < (window.TH || 7.5)) pairs++; if(d < worst){ worst = d; at = [i, j/20, a < 5 ? "o"+(a+1) : "x"+(a-4), b < 5 ? "o"+(b+1) : "x"+(b-4)]; } } }
     return [p.name, +worst.toFixed(1), pairs, at]; }); }), quiz:() => QUIZ && {me:QUIZ.me, wait:QUIZ.wait, tgt:QUIZ.wait ? play.steps[QUIZ.wait.i].pos[QUIZ.me] : null, score:QUIZ.score, total:QUIZ.total, name:play.name}, frame:(t, w) => { const c = document.createElement('canvas'); c.width = w || 700; c.height = Math.round(c.width*HH/WW); const g = c.getContext('2d'); setView(g, c.width); drawFrame(g, k, t, colors()); return c.toDataURL('image/png'); }};
 window.pizarraPDF = {list:() => ALL.map((x, i) => [i, x.name, x.tags.join()]), render:(i, fmt) => renderPlay(i == null ? play : ALL[i], fmt || "a4", !isPro(), 0), cover:fmt => renderCover(ALL.slice(0, 8), "Mi playbook", fmt || "a4")};
+
+/* ===== demo: «ver una clase» antes de empezar ===== */
+function openDemo(first){
+  openSheet("<h2>Así funciona "+esc(BRAND)+"</h2><p class='sub'>La jugada se mueve, la defensa reacciona y se para en la lectura: ¿qué harías? Así lo practican tus jugadoras.</p>"+
+    "<video src='"+esc(DEMO_URL)+"' controls playsinline autoplay muted style='width:100%;max-height:56vh;border-radius:14px;background:#000;display:block;margin:0 auto'></video>"+
+    "<p class='hint'>🔊 Activa el sonido: la voz explica cada paso.</p><div class='rowb'><button class='btn pri' id='demoGo'>"+(first ? "Empezar a dibujar" : "Cerrar")+"</button></div>");
+  $("#demoGo").onclick = closeSheet;
+}
+if(DEMO_URL){ $("#demoBtn").hidden = false; $("#demoBtn").onclick = () => openDemo(false);
+  if(!store.seenDemo && !store.seenHelp && /^https?:/.test(location.protocol)){ store.seenDemo = true; save(); setTimeout(() => openDemo(true), 700); } }
 
 /* ===== Pro ===== */
 function openPro(reason){

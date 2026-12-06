@@ -22,7 +22,9 @@ const COV_TXT = {show: 'la bloqueadora sale a cortar el bote', drop: 'la del blo
 const COV_HOOK = {show: ['Te enseñan', 'show al bote.', '¿Y ahora?'], drop: ['Se hunde', 'la del bloqueo.', '¿Y ahora?'], switch: ['Si cambian', 'en el bloqueo…', 'castígalo'], ice: ['No te dejan', 'usar el bloqueo.', '¿Y ahora?'], blitz: ['Te hacen 2x1', 'al balón.', '¿Y ahora?']};
 const DIA_TXT = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
 const TAGS = {'Ataque posicional': '#ataqueposicional', 'Transición': '#transicion #contraataque', 'ATO y saques': '#saquedebanda #saquedefondo', 'Última posesión': '#ultimaposesion', 'Contra zona': '#ataqueazona #defensazonal'};
-const BASE_TAGS = '#baloncesto #basket #bàsquet #entrenadordebaloncesto #tacticabaloncesto #baloncestoformativo #coachingbasketball #extrapass';
+const BASE_TAGS = '#baloncesto #básquetbol #basquet #basket #bàsquet #entrenadordebaloncesto #entrenadordebasquet #tacticabaloncesto #baloncestoformativo #extrapass';
+// Para jugadoras y entrenadores (como Game IQ, que habla también a quien juega): invita a compartirlo con el equipo.
+const EQUIPO = 'Si juegas, piensa qué harías tú con el balón. Si entrenas, compártelo con tu equipo y mirad quién acierta 📲';
 
 const usadosF = path.join(OUT, 'usados.json'), calF = path.join(OUT, 'calendario.json');
 const usados = Object.assign({jugada: [], cobertura: [], lectura: [], reel: [], ultimo: null}, fs.existsSync(usadosF) ? JSON.parse(fs.readFileSync(usadosF, 'utf8')) : {});
@@ -150,7 +152,7 @@ window.pizarraPDF = {`;
         const k = await app.evaluate(([i, c]) => pizarraPost.counter(i, c), [p.i, c]);
         const notes = k.frames.slice(Math.max(1, k.u)).map(f => f[0]).filter(Boolean);
         texto = `Te defienden el bloqueo directo con ${COV[c].toLowerCase()}: ${COV_TXT[c]}. ¿Qué haces? 👀\n\n` + notes.map((t, j) => `${j + 1}️⃣ ${t}`).join('\n') +
-          `\n\nJugada: ${p.name}.\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n#pickandroll #bloqueodirecto ${BASE_TAGS}`;
+          `\n\nJugada: ${p.name}.\n\n${EQUIPO}\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n#pickandroll #bloqueodirecto ${BASE_TAGS}`;
       } else { const s = pickSerie(); usados.lectura.push(s); usados.reel.push('serie:' + s);
         const sib = L.filter(p => p.serie === s).slice(0, 2), p0 = sib[0], bA = p0.branchAt || 1, base = p0.name.split(' · ')[0];
         // Formato «¿Qué harías? A/B/C»: la jugada se para en la lectura, tres opciones, cuenta atrás y respuesta.
@@ -165,7 +167,7 @@ window.pizarraPDF = {`;
         spec = {hook: ['¿Y tú qué', 'harías?', `Lecturas · Ep. ${usados.ep}`], quiz: {after: 0, question: 'Si ' + lower(sib[0].read) + '…', options, correct},
           segments: [{play: p0.name, from: 1, to: bA}, {play: sib[0].name, from: bA + 1, numStart: bA + 1}]};
         texto = `¿Y tú qué harías? 🤔 Lecturas · Ep. ${usados.ep}\n\n${base}. Si ${lower(sib[0].read)}…\n\n` + options.map((o, j) => `${'ABC'[j]}) ${o}`).join('\n') +
-          `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\nY si la defensa ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.` +
+          `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\n${EQUIPO}\n\nY si ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.` +
           (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nEn Extra Pass tus jugadoras practican esta lectura con un quiz: la jugada se para y eligen. Beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
       mk();
       const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(spec));
