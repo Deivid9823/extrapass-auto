@@ -85,6 +85,14 @@ def main():
     pubf = CONT / "publicados.json"
     pub = json.loads(pubf.read_text(encoding="utf-8")) if pubf.exists() else {}
     items = [x for x in cal if x["fecha"] == hoy and x["carpeta"] not in pub]
+    if not items and not os.environ.get("FECHA"):
+        # Recuperación: si GitHub se saltó un día, publica lo pendiente de los 2 días anteriores,
+        # de uno en uno (una pieza por ejecución horaria) para no soltar dos posts a la vez.
+        desde = (datetime.date.fromisoformat(hoy) - datetime.timedelta(days=2)).isoformat()
+        atras = sorted((x for x in cal if desde <= x["fecha"] < hoy and x["carpeta"] not in pub), key=lambda x: x["fecha"])
+        if atras:
+            print(f"Recupero un post atrasado del {atras[0]['fecha']}.")
+            items = atras[:1]
     if not items:
         print(f"Hoy ({hoy}) no hay nada pendiente.")
         return

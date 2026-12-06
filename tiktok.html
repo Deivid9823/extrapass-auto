@@ -57,9 +57,13 @@ async function show(){
     <video controls playsinline preload="metadata" src="${base}reel.mp4"></video>
     <a class="btn pri" href="${base}reel.mp4" download="extrapass_${f}.mp4">⬇ Descargar vídeo</a>
     <textarea id="txt"></textarea>
-    <button id="copy">📋 Copiar texto</button></div>`;
+    <button id="copy">📋 Copiar texto</button>
+    ${it.enlace ? `<div style="border-top:1px solid #333;padding-top:12px"><b>Enlace para quien comente «PIZARRA»</b><div style="font-size:13px;opacity:.75;margin:4px 0 8px">${it.tipo === 'lectura' ? 'Abre el quiz de esta lectura (sin registro).' : 'Abre esta jugada animada en la pizarra.'} Mándalo por mensaje privado.</div>
+    <input id="lnk" readonly style="width:100%;box-sizing:border-box;padding:8px;font:13px monospace"><button id="copyL" style="margin-top:8px">🔗 Copiar enlace</button></div>` : ''}</div>`;
   const ta = document.getElementById('txt'); ta.value = tiktok(txt);
   document.getElementById('copy').onclick = async e => { try { await navigator.clipboard.writeText(ta.value); e.target.textContent = '✓ Copiado'; } catch(_) { ta.select(); document.execCommand('copy'); e.target.textContent = '✓ Copiado'; } };
+  const li = document.getElementById('lnk');
+  if(li){ li.value = it.enlace; document.getElementById('copyL').onclick = async e => { try { await navigator.clipboard.writeText(li.value); } catch(_) { li.select(); document.execCommand('copy'); } e.target.textContent = '✓ Enlace copiado'; }; }
 }
 document.getElementById('prev').onclick = () => { dia.setDate(dia.getDate() - 1); show(); };
 document.getElementById('next').onclick = () => { dia.setDate(dia.getDate() + 1); show(); };

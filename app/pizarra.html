@@ -1067,7 +1067,76 @@ const T5 = [
       "Bloqueo de espaldas y pase bombeado en saque de banda, concepto clásico."), ["t5"]), "ATO y saques", "Aro")
 ];
 
-const ALL = BASE.concat(EXTRA, T1, T2, T3, T4, T5);
+/* ===== tanda 6: lecturas clásicas con dos finales («¿Qué harías?») ===== */
+const T6 = [
+  /* --- bloqueo indirecto: rizo o abrirse --- */
+  ...[["rizo al aro","Su defensora la persigue por detrás del bloqueo",[
+        {mv:{o2:[52,34,"cut"]},dd:{1:[34,26]},note:"Su defensora la persigue por detrás: el 2 hace rizo hacia el aro, pegada al bloqueo."},
+        {ball:"o2",mv:{o2:[64,24,"cut"]},note:"Pase al 2 en el rizo: entrada a canasta."}],"Aro"],
+      ["abrirse a la esquina","Su defensora se anticipa por delante del bloqueo",[
+        {mv:{o2:[10,22,"cut"]},dd:{1:[38,40]},note:"Su defensora se anticipa por delante: el 2 se abre hacia la esquina y queda libre."},
+        {ball:"o2",note:"Pase al 2 abierta en la esquina: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Bloqueo indirecto · "+k,"Ataque posicional",{o1:[75,100],o2:[24,14],o4:[40,46],o3:[126,72],o5:[100,22]},"o1",[
+    {mv:{o4:[30,30,"screen"]},note:"El 4 baja a bloquear para el 2, que espera abajo (bloqueo indirecto)."}].concat(tail),"El 2 abajo y el 4 arriba en el lado izquierdo."),
+    F("Individual","Rizo al aro o triple en la esquina, según por dónde pase la defensora","Bloqueo indirecto en el lado izquierdo",
+      ["El 2 espera a que el bloqueo esté puesto antes de salir.","El 2 mira a su defensora al salir: ella le dice qué hacer.","El 4, tras bloquear, se abre hacia el balón como segunda opción."],
+      k === "rizo al aro" ? "Si su defensora se anticipa por delante, el 2 se abre a la esquina." : "Si su defensora la persigue por detrás, el 2 hace rizo al aro.",
+      "Salir siempre igual, sin mirar a la defensora.",
+      "Lectura del bloqueo indirecto (rizo o abrirse), concepto clásico."), ["t6"]), "Ataque posicional", fin, {serie:"indirecto-t6", branchAt:1, read:rd})),
+  /* --- penetrar y doblar: esquina o pase extra --- */
+  ...[["pase a la esquina","Sale a ayudar la defensora de la esquina",[
+        {mv:{o3:[132,84,"cut"]},dd:{4:[106,34]},note:"Sale a ayudar la defensora de la esquina: la esquina queda libre."},
+        {ball:"o5",note:"Pase a la esquina: triple."}],"Triple"],
+      ["pase extra","Ayuda la de la esquina y la del ala rota a la esquina",[
+        {mv:{o3:[132,84,"cut"]},dd:{4:[106,34],2:[136,24]},note:"Ayuda la de la esquina y la del ala rota hacia la esquina."},
+        {ball:"o5",note:"Pase a la esquina…"},
+        {ball:"o3",note:"…y pase extra al ala, que se ha quedado sola: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Penetrar y doblar · "+k,"Ataque posicional",{o1:[75,100],o2:[24,72],o3:[126,72],o4:[8,10],o5:[142,10]},"o1",[
+    {mv:{o1:[100,40,"drib"]},note:"El 1 penetra por el carril derecho."}].concat(tail),"Cinco abiertas."),
+    F("Individual","Triple liberado por la penetración","Cinco abiertas",
+      ["La que penetra mira a la ayuda, no al aro.","Las exteriores se quedan abiertas y con las manos preparadas.","Si la defensa rota, un pase más: el balón es más rápido que la rotación."],
+      k === "pase a la esquina" ? "Si la del ala rota a tapar la esquina, pase extra al ala." : "Si nadie rota a la esquina, el pase a la esquina ya es el tiro.",
+      "Tirar con la defensora encima en vez de dar el pase extra.",
+      "Penetrar y doblar con pase extra («extra pass»), concepto clásico."), ["t6"]), "Ataque posicional", fin, {serie:"extra-t6", branchAt:1, read:rd})),
+  /* --- poste bajo: doble o uno contra uno --- */
+  ...[["sacar el balón","Doblan desde arriba: baja la defensora del 1",[
+        {mv:{o1:[88,104,"cut"]},dd:{0:[90,32]},note:"Baja a doblar la defensora del 1: el 1 se mueve a la línea de pase."},
+        {ball:"o1",note:"El 5 saca el balón al 1, libre arriba: triple."}],"Triple"],
+      ["jugar de espaldas","Nadie dobla: uno contra uno",[
+        {mv:{o5:[86,20,"drib"],o3:[136,86,"cut"]},note:"Nadie dobla: el 5 gira hacia el centro con un bote."},
+        {note:"Gancho o tiro cerca del aro."}],"Poste bajo"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Poste bajo · "+k,"Juego al poste",{o3:[126,72],o5:[98,24],o1:[75,100],o2:[24,72],o4:[8,10]},"o3",[
+    {ball:"o5",note:"Pase al 5 en el poste bajo derecho."}].concat(tail),"El 5 en el poste bajo, cuatro fuera."),
+    F("Individual","Canasta del 5 o triple si doblan","Cuatro fuera y una dentro",
+      ["El 5 recibe con los pies fuera de la pintura y mira por encima del hombro.","Las exteriores se recolocan donde el 5 las vea.","Si doblan, el pase sale rápido: el doble deja a alguien libre."],
+      k === "sacar el balón" ? "Si nadie dobla, el 5 juega uno contra uno." : "Si baja la defensora del 1, pase al 1 arriba.",
+      "Botar con el doble encima en vez de pasar.",
+      "Juego al poste contra el 2x1, concepto clásico."), ["t6"]), "Ataque posicional", fin, {serie:"poste-t6", branchAt:1, read:rd})),
+  /* --- pase negado al ala: puerta atrás o subir --- */
+  ...[["puerta atrás","Le niegan el pase por delante",[
+        {mv:{o2:[60,24,"cut"]},dd:{1:[30,80]},note:"Le niegan el pase: el 2 corta puerta atrás."},
+        {ball:"o2",note:"Pase picado del 1: bandeja."}],"Aro"],
+      ["subir a recibir","Su defensora se queda atrás, flotando",[
+        {mv:{o2:[22,80,"cut"]},dd:{1:[28,60]},note:"Su defensora flota: el 2 sube a recibir sin oposición."},
+        {ball:"o2",note:"Recibe de cara al aro: triple o penetración."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Pase negado al ala · "+k,"Ataque posicional",{o1:[75,100],o2:[24,72],o3:[126,72],o4:[8,10],o5:[142,10]},"o1",[
+    {mv:{o2:[20,64,"cut"]},note:"El 1 quiere pasar al 2 en el ala: el 2 da un paso hacia el aro para soltarse."}].concat(tail),"Cinco abiertas, balón arriba."),
+    F("Individual","Bandeja en puerta atrás o recepción cómoda","Cinco abiertas",
+      ["El 2 mira a su defensora antes de decidir.","Puerta atrás solo si le niegan con el cuerpo por delante.","El 1 pasa picado en el corte, nunca por el aire."],
+      k === "puerta atrás" ? "Si su defensora flota, el 2 sube a recibir." : "Si le niegan por delante, el 2 corta puerta atrás.",
+      "Pelearse con la defensora para recibir en vez de cortar.",
+      "Lectura del pase negado (puerta atrás), concepto clásico."), ["t6"]), "Ataque posicional", fin, {serie:"negado-t6", branchAt:1, read:rd})),
+  /* --- penetración por la línea de fondo: pívot o esquina contraria --- */
+  ...[["pase al pívot","Sale a ayudar la defensora del 5",[
+        {mv:{o2:[40,14,"drib"]},dd:{4:[46,20]},note:"Sale a ayudar la defensora del 5: el 5 queda sola junto al aro."},
+        {ball:"o5",note:"Pase corto al 5: canasta fácil."}],"Aro"],
+      ["esquina contraria","Ayuda la defensora del lado débil",[
+        {mv:{o2:[40,14,"drib"]},dd:{3:[52,22]},note:"Ayuda la defensora de la esquina contraria: esa esquina queda libre."},
+        {ball:"o4",note:"Pase cruzado a la esquina contraria: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Línea de fondo · "+k,"Ataque posicional",{o2:[24,72],o1:[75,100],o3:[126,72],o4:[142,10],o5:[96,24]},"o2",[
+    {mv:{o2:[22,32,"drib"]},note:"El 2 ataca por la línea de fondo."}].concat(tail),"Balón en el ala izquierda, el 5 en el poste bajo contrario."),
+    F("Individual","Pase a quien deja libre la ayuda","Cuatro fuera y una dentro",
+      ["La que penetra por el fondo levanta la cabeza antes de llegar al aro.","El 5 se queda detrás de su defensora, preparada para recibir.","La esquina contraria no se mueve: ahí cae el pase cruzado."],
+      k === "pase al pívot" ? "Si ayuda la del lado débil, pase a la esquina contraria." : "Si sale la defensora del 5, pase corto al 5.",
+      "Penetrar mirando solo el aro y chocar con la ayuda.",
+      "Penetración por la línea de fondo y lectura de la ayuda, concepto clásico."), ["t6"]), "Ataque posicional", fin, {serie:"fondo-t6", branchAt:1, read:rd})),
+];
+const ALL = BASE.concat(EXTRA, T1, T2, T3, T4, T5, T6);
 /* finalización fijada a mano donde la geometría engaña */
 const FIN_FIX = {"Cuernos con bloqueo directo":"Aro","Bloqueo directo con esquina vacía":"Aro","Continuación corta ante el 2x1":"Aro","Mano a mano":"Aro","Iverson · bloqueo directo y continuación":"Aro",
   "Split":"Aro","Chicago":"Aro","Contraataque en tres calles":"Aro","Saque de banda ATO":"Aro","Iverson · pase al centro":"Media distancia","Contra zona 2-3: sobrecarga":"Media distancia"};
@@ -2565,11 +2634,12 @@ window.pizarraPDF = {list:() => ALL.map((x, i) => [i, x.name, x.tags.join()]), r
 function openDemo(first){
   openSheet("<h2>Así funciona "+esc(BRAND)+"</h2><p class='sub'>La jugada se mueve, la defensa reacciona y se para en la lectura: ¿qué harías? Así lo practican tus jugadoras.</p>"+
     "<video src='"+esc(DEMO_URL)+"' controls playsinline autoplay muted style='width:100%;max-height:56vh;border-radius:14px;background:#000;display:block;margin:0 auto'></video>"+
-    "<p class='hint'>🔊 Activa el sonido: la voz explica cada paso.</p><div class='rowb'><button class='btn pri' id='demoGo'>"+(first ? "Empezar a dibujar" : "Cerrar")+"</button></div>");
+    "<div class='rowb'><button class='btn' id='demoSnd'>🔊 Ver con sonido</button><button class='btn pri' id='demoGo'>"+(first ? "Empezar a dibujar" : "Cerrar")+"</button></div>");
   $("#demoGo").onclick = closeSheet;
+  $("#demoSnd").onclick = () => { const v = $("#sheetIn video"); if(!v) return; v.muted = false; v.currentTime = 0; v.play().catch(() => {}); $("#demoSnd").hidden = true; };
 }
 if(DEMO_URL){ $("#demoBtn").hidden = false; $("#demoBtn").onclick = () => openDemo(false);
-  if(!store.seenDemo && !store.seenHelp && /^https?:/.test(location.protocol)){ store.seenDemo = true; save(); setTimeout(() => openDemo(true), 700); } }
+  if(!store.seenDemo && !store.seenHelp && !location.hash && /^https?:/.test(location.protocol)){ store.seenDemo = true; save(); setTimeout(() => openDemo(true), 700); } }
 
 /* ===== Pro ===== */
 function openPro(reason){
@@ -2609,6 +2679,13 @@ new MutationObserver(render).observe(document.documentElement, {attributes:true,
 fit(); ui();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 if(location.hash.startsWith("#quiz=")) unpackPlays(location.hash.slice(6)).then(d => startQuiz(d, false)).catch(() => toast("El enlace del quiz no es válido."));
+/* enlace directo a una jugada de la biblioteca (lo que se manda a quien comenta «PIZARRA») */
+{ const m = location.hash.match(/^#j=([\w-]+)(?:~(\w+))?$/), b = m && ALL.find(p => p.id === m[1]);
+  if(b){ const have = store.plays.find(x => x.name === b.name && (x.cov || "") === (m[2] || x.cov || ""));
+    if(have) store.cur = have.id;
+    else { const c = clone(b); c.id = "p_"+uid(); delete c.free; if(m[2]){ c.def = true; c.cov = m[2]; } store.plays.unshift(c); store.cur = c.id; }
+    save(); loadCurrent(); ui(); toast("Jugada abierta: "+b.name+". Pulsa ▶ Ver."); }
+  if(m) try{ history.replaceState(null, "", location.href.split("#")[0]); }catch(e){} }
 /* la suscripción se vuelve a comprobar cada 3 días; sin conexión se mantiene Pro */
 (async () => { const P = store.pro; if(!P.licensed || !P.key || !LICENSE_ENDPOINT || Date.now() - (P.checked || 0) < 3*864e5) return;
   try{ const r = await fetch(LICENSE_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({license_key:P.key})}); const j = await r.json();

@@ -14,8 +14,12 @@ const HORA = '20:00';
 // 5 reels por semana: los reels llegan a gente nueva; los carruseles casi no se ven.
 const PLAN = {1: ['reel', 'jugada'], 2: ['reel', null], 3: ['reel', null], 4: ['reel', null], 5: ['reel', null], 6: ['reel', 'jugada'], 0: ['reel', null]};
 // Equipos y entrenadores que salen en las fichas: el titular del reel los nombra ("La jugada de los Warriors").
-const EQUIPOS = [['Real Madrid', 'del Real Madrid'], ['Valencia', 'del Valencia'], ['Celtics', 'de los Celtics'], ['Warriors', 'de los Warriors'], ['Spurs', 'de los Spurs'], ['Grizzlies', 'de los Grizzlies'], ['Suns', 'de los Suns'], ['Princeton', 'de Princeton'], ['Euroliga', 'de la Euroliga'], ['NBA', 'de la NBA']];
-const COMENTA = 'Comenta «PIZARRA» y te paso esta jugada animada para tu equipo 👇';
+const EQUIPOS = [['Real Madrid', 'del Real Madrid'], ['Valencia', 'del Valencia'], ['Celtics', 'de los Celtics'], ['Warriors', 'de los Warriors'], ['Spurs', 'de los Spurs'], ['Grizzlies', 'de los Grizzlies'], ['Suns', 'de los Suns'], ['Princeton', 'de Princeton']];
+const COMENTA = 'Comenta «PIZARRA» y te paso el enlace para abrir esta jugada animada (gratis) 👇';
+const COMENTA_QUIZ = 'Comenta «PIZARRA» y te paso el quiz de esta lectura para tus jugadoras (gratis, sin registro) 👇';
+const WEB = 'https://extra-pass.pages.dev/';
+// Errores claros para la opción incorrecta del quiz (antes salía el final de otra serie y podía parecer válido).
+const ERRORES = ['Parar el bote y esperar', 'Tirar con la defensora encima', 'Pasar atrás y empezar de nuevo', 'Botar hacia la ayuda'];
 const hookLines = (t, max = 17) => { const out = []; let cur = ''; for(const w of t.split(' ')){ const tt = cur ? cur + ' ' + w : w; if(tt.length > max && cur){ out.push(cur); cur = w; } else cur = tt; } if(cur) out.push(cur); return out; };
 const COV = {show: 'Show', drop: 'Drop', switch: 'Cambio', ice: 'Ice', blitz: '2x1'};
 const COV_TXT = {show: 'la bloqueadora sale a cortar el bote', drop: 'la del bloqueo se hunde a proteger el aro', switch: 'cambian en el bloqueo', ice: 'no te dejan usar el bloqueo', blitz: 'te hacen 2x1 al balón'};
@@ -95,7 +99,7 @@ const sCTA = () => `${HEAD}<div style="position:absolute;inset:0;display:flex;fl
 /* ---------- la app, con ganchos para sacar los dibujos ---------- */
 function appHTML(){
   let html = fs.readFileSync(path.join(ROOT, 'app', 'pizarra.html'), 'utf8').replace('const BETA = false;', 'const BETA = true;');
-  const hook = `window.pizarraPost={list:()=>ALL.map((p,i)=>({i,name:p.name,sit:situation(p),fin:finish(p),serie:p.serie||null,branchAt:p.branchAt||null,read:p.read||null,notes:p.steps.map(s=>s.note),ficha:p.ficha||{},pnr:(()=>{const q=clone(p);q.def=true;q.cov='show';return !!counterPlay(q)})()})),
+  const hook = `window.pizarraPost={quiz:idx=>packPlays(idx.map(i=>ALL[i])),list:()=>ALL.map((p,i)=>({i,id:p.id,name:p.name,sit:situation(p),fin:finish(p),serie:p.serie||null,branchAt:p.branchAt||null,read:p.read||null,notes:p.steps.map(s=>s.note),ficha:p.ficha||{},pnr:(()=>{const q=clone(p);q.def=true;q.cov='show';return !!counterPlay(q)})()})),
 frame:(idx,i)=>{const p=clone(ALL[idx]);p.def=true;const c=document.createElement('canvas');c.width=1080;c.height=Math.round(1080*HH/WW);const g=c.getContext('2d');setView(g,1080);withPlay(p,()=>drawFrame(g,i,1,colors()));return c.toDataURL('image/png')},
 counter:(idx,cov)=>{const p=clone(ALL[idx]);p.def=true;p.cov=cov;const q=counterPlay(p);if(!q)return null;const out=[];for(let i=0;i<q.steps.length;i++){const c=document.createElement('canvas');c.width=1080;c.height=Math.round(1080*HH/WW);const g=c.getContext('2d');setView(g,1080);withPlay(q,()=>drawFrame(g,i,1,colors()));out.push([q.steps[i].note,c.toDataURL('image/png')])}return {u:q._cu,frames:out}}};
 window.pizarraPDF = {`;
@@ -134,7 +138,7 @@ window.pizarraPDF = {`;
   let reelTurn = usados.reel.length;
   for(const d of fechas()){
     const [formato, tipo0] = PLAN[d.getUTCDay()];
-    let tipo = tipo0, titulo = '', texto = '', piezas = 0, dir;
+    let tipo = tipo0, titulo = '', texto = '', piezas = 0, dir, enlace = '';
     const mk = () => { dir = path.join(OUT, `${fecha(d)}_${DIA_TXT[d.getUTCDay()]}_${formato}_${tipo}_${slug(titulo)}`); fs.mkdirSync(dir, {recursive: true}); };
     if(formato === 'reel'){
       let pc = null;
@@ -142,12 +146,12 @@ window.pizarraPDF = {`;
       else { tipo = reelTurn % 2 === 0 ? 'cobertura' : 'lectura'; if(tipo === 'lectura' && !pickSerie()) tipo = 'cobertura'; reelTurn++; }
       if(tipo === 'cobertura'){ pc = pickCob(); if(!pc) tipo = pickSerie() ? 'lectura' : 'jugada'; }
       let spec;
-      if(tipo === 'jugada'){ const p = pickJugada(); if(!p) break; usados.jugada.push(p.name); titulo = p.name; const f = p.ficha;
+      if(tipo === 'jugada'){ const p = pickJugada(); if(!p) break; usados.jugada.push(p.name); titulo = p.name; const f = p.ficha; enlace = WEB + '#j=' + p.id;
         const eq = EQUIPOS.find(([k]) => (f.origen || '').includes(k)); const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); const corto = p.name.replace(/\s*\([^)]*\)/g, '').replace(/[«»]/g, ''); spec = {hook: eq ? ['La jugada', eq[1]].concat(corto.length <= 18 ? [corto] : []) : hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
         texto = `${p.name} 🏀\n\n${f.busca}${f.defensa ? ' · contra ' + f.defensa.toLowerCase() : ''}.\n\n` + p.notes.slice(1).map((t, k) => `${k + 1}️⃣ ${t}`).join('\n') +
           `\n\n🔑 Claves\n` + (f.claves || []).map(c => '• ' + c).join('\n') + (f.error ? `\n\n⚠️ Error típico: ${f.error}` : '') + (f.origen ? `\n\n📚 ${f.origen}` : '') +
           `\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio\n\n${TAGS[p.sit] || ''} ${BASE_TAGS}`;
-      } else if(tipo === 'cobertura'){ const [p, c] = pc; usados.reel.push(p.name + '|' + c); titulo = `${p.name} contra ${COV[c]}`;
+      } else if(tipo === 'cobertura'){ const [p, c] = pc; usados.reel.push(p.name + '|' + c); titulo = `${p.name} contra ${COV[c]}`; enlace = WEB + '#j=' + p.id + '~' + c;
         spec = {hook: COV_HOOK[c], segments: [{play: p.name, cov: c}]};
         const k = await app.evaluate(([i, c]) => pizarraPost.counter(i, c), [p.i, c]);
         const notes = k.frames.slice(Math.max(1, k.u)).map(f => f[0]).filter(Boolean);
@@ -158,17 +162,17 @@ window.pizarraPDF = {`;
         // Formato «¿Qué harías? A/B/C»: la jugada se para en la lectura, tres opciones, cuenta atrás y respuesta.
         const fin = p => { const t = p.name.split(' · ')[1] || p.fin || ''; return t.charAt(0).toUpperCase() + t.slice(1); };
         const lower = t => (t || '').charAt(0).toLowerCase() + (t || '').slice(1);
-        const ajenos = L.filter(p => p.serie && p.serie !== s && p.name.includes(' · ')).map(fin).filter(f => !sib.some(q => fin(q) === f));
         const seed = [...fecha(d)].reduce((a, c) => a + c.charCodeAt(0), 0);
-        const distractor = ajenos[seed % Math.max(1, ajenos.length)] || 'Parar el balón y jugar uno contra uno';
+        const distractor = ERRORES[seed % ERRORES.length];
+        enlace = WEB + '#quiz=' + await app.evaluate(idx => pizarraPost.quiz(idx), L.filter(p => p.serie === s).map(p => p.i));
         const opts = [fin(sib[0]), fin(sib[1]), distractor], orden = [[0, 1, 2], [1, 0, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0]][seed % 6];
         const options = orden.map(i => opts[i]), correct = orden.indexOf(0);
         usados.ep = (usados.ep || 0) + 1; titulo = `${base} · ¿Qué harías? Ep. ${usados.ep}`;
         spec = {hook: ['¿Y tú qué', 'harías?', `Lecturas · Ep. ${usados.ep}`], quiz: {after: 0, question: 'Si ' + lower(sib[0].read) + '…', options, correct},
           segments: [{play: p0.name, from: 1, to: bA}, {play: sib[0].name, from: bA + 1, numStart: bA + 1}]};
         texto = `¿Y tú qué harías? 🤔 Lecturas · Ep. ${usados.ep}\n\n${base}. Si ${lower(sib[0].read)}…\n\n` + options.map((o, j) => `${'ABC'[j]}) ${o}`).join('\n') +
-          `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\n${EQUIPO}\n\nY si ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.` +
-          (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nEn Extra Pass tus jugadoras practican esta lectura con un quiz: la jugada se para y eligen. Beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
+          `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\n${EQUIPO}\n\nY si ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.\n\n${COMENTA_QUIZ}` +
+          (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
       mk();
       const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(spec));
       execFileSync('node', [path.join(__dirname, 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1;
@@ -211,7 +215,8 @@ window.pizarraPDF = {`;
       mk(); piezas = await render(dir, slides);
     }
     fs.writeFileSync(path.join(dir, 'texto.txt'), corta(texto) + '\n');
-    calendario.push({fecha: fecha(d), hora: HORA, formato, tipo, titulo, carpeta: path.basename(dir), piezas});
+    if(enlace) fs.writeFileSync(path.join(dir, 'enlace.txt'), enlace + '\n');
+    calendario.push({fecha: fecha(d), hora: HORA, formato, tipo, titulo, carpeta: path.basename(dir), piezas, enlace});
     usados.ultimo = fecha(d);
     fs.writeFileSync(usadosF, JSON.stringify(usados, null, 1)); fs.writeFileSync(calF, JSON.stringify(calendario, null, 1));
     console.log('✓', path.basename(dir));
