@@ -67,7 +67,10 @@ function voz(texto){ // -> {ms, pcm, rate} o null
   // 1) jugadas y textos
   const segs = await p.evaluate(spec => spec.segments.map(s => window.__reel.seg(s.play, s.cov, s.from, s.to)), spec);
   // 2) voz de cada texto
-  const V = {hook: voz(spec.hook.join(' ')), fin: voz(FIN), seg: segs.map((r, i) => ({title: spec.segments[i].title ? voz(spec.segments[i].title) : null,
+  const Q = spec.quiz, LET = ['A', 'B', 'C', 'D'];
+  const V = {hook: voz(spec.hook.join(' ')), fin: voz(FIN),
+    q: Q ? voz(`${Q.question} ¿A, B o C? Comenta tu letra.`) : null,
+    r: Q ? voz(`Respuesta ${LET[Q.correct]}. ${Q.options[Q.correct]}.`) : null, seg: segs.map((r, i) => ({title: spec.segments[i].title ? voz(spec.segments[i].title) : null,
     steps: r.steps.map((st, j) => voz((spec.segments[i].notes && spec.segments[i].notes[j]) || st.note))}))};
   const ms = v => v ? v.ms : 0;
   // 3) línea de tiempo (cada paso dura al menos lo que tarda la voz)
@@ -80,6 +83,10 @@ function voz(texto){ // -> {ms, pcm, rate} o null
     if(s.title) add({type: 'title', text: s.title, pid: r.pid, k: r.steps[0].k}, Math.max(s.titleDur || 1400, ms(V.seg[i].title) + 400), V.seg[i].title);
     r.steps.forEach((st, j) => { const anim = Math.round(st.dur * (spec.speed || 1.15));
       add({type: 'step', pid: r.pid, k: st.k, anim, note: (s.notes && s.notes[j]) || st.note, ctr: st.ctr, n: (s.numStart || 1) + j}, Math.max(anim + 650, ms(V.seg[i].steps[j]) + 450), V.seg[i].steps[j]); });
+    if(Q && i === (Q.after || 0)){ const last = r.steps[r.steps.length - 1];
+      // pausa para pensar: la voz pregunta y deja 2,5 s antes de la respuesta
+      add({type: 'quiz', pid: r.pid, k: last.k, question: Q.question, options: Q.options, correct: Q.correct, reveal: false}, Math.max(4800, ms(V.q) + 2400), V.q);
+      add({type: 'quiz', pid: r.pid, k: last.k, question: Q.question, options: Q.options, correct: Q.correct, reveal: true}, Math.max(2200, ms(V.r) + 500), V.r); }
   });
   add({type: 'end', note: spec.cierreTxt || 'Comenta «PIZARRA» y te paso esta jugada'}, Math.max(3000, ms(V.fin) + 900), V.fin, 300);
   const total = intro + t; clips.forEach(c => { if(c.v !== V.hook) c.at += intro; });
@@ -121,6 +128,32 @@ function voz(texto){ // -> {ms, pcm, rate} o null
           g.lineWidth = 12; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(wd, x, y);
           g.fillStyle = on ? O : L; g.fillText(wd, x, y); x += ww + sp; k++; } });
       g.restore(); };
+    const wrapT = (txt, maxW, font) => { g.font = font; const out = []; let cur = ''; for(const w of txt.split(' ')){ const tt = cur ? cur + ' ' + w : w; if(g.measureText(tt).width > maxW && cur){ out.push(cur); cur = w; } else cur = tt; } if(cur) out.push(cur); return out; };
+    const quiz = (it, lt) => { const LET = ['A', 'B', 'C', 'D'];
+      // pregunta arriba (sustituye al titular)
+      g.save(); g.textAlign = 'center'; const ql = wrapT(it.question.toUpperCase(), 960, '800 84px BC').slice(0, 3);
+      const y0 = 250 + (3 - ql.length) * 45; g.font = '800 84px BC';
+      ql.forEach((ln, j) => { g.save(); g.translate(W / 2, y0 + j * 92); g.transform(1, 0, -.12, 1, 0, 0); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(ln, 5, 7); g.fillStyle = L; g.fillText(ln, 0, 0); g.restore(); });
+      g.restore();
+      drawCourt(it.pid, it.k, 1, 560);
+      // opciones sobre la parte baja de la pista
+      const n = it.options.length, h = 84, gap = 14, top = 1374;
+      it.options.forEach((o, j) => { const y = top + j * (h + gap), ok = j === it.correct, a = ease((lt - j * 180) / 300);
+        g.save(); g.globalAlpha = it.reveal ? (ok ? 1 : .35) : a;
+        g.fillStyle = it.reveal && ok ? '#2FA35B' : P; g.beginPath(); g.roundRect(80, y, 920, h, 22); g.fill();
+        g.strokeStyle = it.reveal && ok ? '#7BE0A0' : O; g.lineWidth = 4; g.stroke();
+        g.fillStyle = it.reveal && ok ? '#fff' : O; g.beginPath(); g.arc(80 + 56, y + h / 2, 32, 0, 7); g.fill();
+        g.fillStyle = it.reveal && ok ? '#2FA35B' : D; g.font = '800 46px BC'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(LET[j], 136, y + h / 2 + 2);
+        g.textAlign = 'left'; g.fillStyle = L; g.font = '700 44px BC'; let t = o; while(g.measureText(t).width > 760 && t.length > 4) t = t.slice(0, -2); if(t !== o) t = t.replace(/\s*\S*$/, '') + '…';
+        g.fillText(t, 190, y + h / 2 + 2); g.restore(); });
+      // cuenta atrás / respuesta
+      g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+      const cx = 960, cy = 650;
+      if(!it.reveal){ const left = Math.ceil((it.d - lt) / 1000);
+        g.fillStyle = O; g.font = '800 58px BC'; g.fillText('COMENTA A, B O C', W / 2, 515);
+        if(left <= 3){ g.fillStyle = O; g.beginPath(); g.arc(cx, cy, 56, 0, 7); g.fill(); g.fillStyle = D; g.font = '800 72px BC'; g.fillText(String(left), cx, cy + 4); } }
+      else { g.fillStyle = '#2FA35B'; g.beginPath(); g.roundRect(cx - 190, cy - 48, 300, 96, 48); g.fill(); g.fillStyle = '#fff'; g.font = '800 56px BC'; g.fillText('RESPUESTA ' + LET[it.correct], cx - 40, cy + 4); }
+      g.restore(); };
     window.__frame = f => {
       const ms = f * 1000 / 30; bg();
       if(ms < intro){ hookText(ease(ms / 500)); drawCourt(first.pid, first.k, 0, 560); return cv.toDataURL('image/jpeg', .9); }
@@ -132,6 +165,7 @@ function voz(texto){ // -> {ms, pcm, rate} o null
         g.fillStyle = O; g.beginPath(); g.roundRect(W / 2 - 330, 1140, 660, 110, 55); g.fill(); g.fillStyle = D; g.font = '800 60px BC'; g.fillText('ENLACE EN LA BIO', W / 2, 1217);
         g.fillStyle = G; g.font = '700 40px BC'; g.fillText((spec.handle || '@EXTRAPASS.HOOP').toUpperCase(), W / 2, 1320); g.restore();
         subs(it.note, prog, null); return cv.toDataURL('image/jpeg', .9); }
+      if(it.type === 'quiz'){ quiz(it, lt); return cv.toDataURL('image/jpeg', .9); }
       hookText(1);
       if(it.type === 'title'){ drawCourt(it.pid, it.k, 0, 560); const a = ease(lt / 300);
         g.save(); g.globalAlpha = a * .82; g.fillStyle = D; g.fillRect(0, 560, W, 800); g.globalAlpha = a; g.textAlign = 'center'; g.save(); g.translate(W / 2, 1020); g.transform(1, 0, -.14, 1, 0, 0); g.font = '800 104px BC'; g.fillStyle = O; g.fillText(it.text.toUpperCase(), 0, 0); g.restore(); g.restore();

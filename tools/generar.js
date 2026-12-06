@@ -1,6 +1,6 @@
 /* Genera el contenido de Instagram de Extra Pass a partir de las jugadas reales de app/pizarra.html.
    Uso: node tools/generar.js [semanas=4] [inicio=AAAA-MM-DD]
-   Semana tipo:  lun carrusel jugada · mar reel · mié carrusel defensa del bloqueo directo · jue reel · vie carrusel lecturas
+   Semana tipo:  5 reels · lun jugada completa · mar-vie se alternan coberturas del bloqueo directo y «¿Qué harías? A/B/C» (lecturas por episodios)
    Salida: contenido/AAAA-MM-DD_dia_tipo_jugada/ (01.jpg… o reel.mp4, y texto.txt) y contenido/calendario.json
    contenido/usados.json recuerda lo ya generado para no repetir jugadas. */
 const {chromium} = require('playwright');
@@ -150,10 +150,21 @@ window.pizarraPDF = {`;
         texto = `Te defienden el bloqueo directo con ${COV[c].toLowerCase()}: ${COV_TXT[c]}. ¿Qué haces? 👀\n\n` + notes.map((t, j) => `${j + 1}️⃣ ${t}`).join('\n') +
           `\n\nJugada: ${p.name}.\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n#pickandroll #bloqueodirecto ${BASE_TAGS}`;
       } else { const s = pickSerie(); usados.lectura.push(s); usados.reel.push('serie:' + s);
-        const sib = L.filter(p => p.serie === s).slice(0, 2), p0 = sib[0], bA = p0.branchAt || 1, base = p0.name.split(' · ')[0]; titulo = base + ' dos finales';
-        spec = {hook: ['Misma jugada.', 'Dos finales.', '¿Cuál eliges?'], segments: [{play: p0.name, from: 1, to: bA}].concat(sib.map(p => ({play: p.name, from: bA + 1, numStart: bA + 1, title: ('Si ' + (p.read || '').charAt(0).toLowerCase() + (p.read || '').slice(1)).slice(0, 34)})))};
-        texto = `${base}: misma jugada, dos finales. ¿Cuál eliges? 🤔\n\n` + sib.map((p, j) => `${j + 1}️⃣ ${p.read} → ${p.name.split(' · ')[1] || p.fin}`).join('\n') +
-          (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\n${COMENTA}\n\nEn Extra Pass tus jugadoras practican esta lectura con un quiz. Beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
+        const sib = L.filter(p => p.serie === s).slice(0, 2), p0 = sib[0], bA = p0.branchAt || 1, base = p0.name.split(' · ')[0];
+        // Formato «¿Qué harías? A/B/C»: la jugada se para en la lectura, tres opciones, cuenta atrás y respuesta.
+        const fin = p => { const t = p.name.split(' · ')[1] || p.fin || ''; return t.charAt(0).toUpperCase() + t.slice(1); };
+        const lower = t => (t || '').charAt(0).toLowerCase() + (t || '').slice(1);
+        const ajenos = L.filter(p => p.serie && p.serie !== s && p.name.includes(' · ')).map(fin).filter(f => !sib.some(q => fin(q) === f));
+        const seed = [...fecha(d)].reduce((a, c) => a + c.charCodeAt(0), 0);
+        const distractor = ajenos[seed % Math.max(1, ajenos.length)] || 'Parar el balón y jugar uno contra uno';
+        const opts = [fin(sib[0]), fin(sib[1]), distractor], orden = [[0, 1, 2], [1, 0, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0]][seed % 6];
+        const options = orden.map(i => opts[i]), correct = orden.indexOf(0);
+        usados.ep = (usados.ep || 0) + 1; titulo = `${base} · ¿Qué harías? Ep. ${usados.ep}`;
+        spec = {hook: ['¿Y tú qué', 'harías?', `Lecturas · Ep. ${usados.ep}`], quiz: {after: 0, question: 'Si ' + lower(sib[0].read) + '…', options, correct},
+          segments: [{play: p0.name, from: 1, to: bA}, {play: sib[0].name, from: bA + 1, numStart: bA + 1}]};
+        texto = `¿Y tú qué harías? 🤔 Lecturas · Ep. ${usados.ep}\n\n${base}. Si ${lower(sib[0].read)}…\n\n` + options.map((o, j) => `${'ABC'[j]}) ${o}`).join('\n') +
+          `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\nY si la defensa ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.` +
+          (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nEn Extra Pass tus jugadoras practican esta lectura con un quiz: la jugada se para y eligen. Beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
       mk();
       const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(spec));
       execFileSync('node', [path.join(__dirname, 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1;

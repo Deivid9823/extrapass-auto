@@ -104,7 +104,7 @@ def main():
             print("PRUEBA=1: no se publica.")
             continue
         if it["formato"] == "reel":
-            cid = api("POST", f"{uid}/media", media_type="REELS", video_url=urls[0], caption=texto, share_to_feed="true")["id"]
+            cid = api("POST", f"{uid}/media", media_type="REELS", video_url=urls[0], caption=texto, share_to_feed="true", thumb_offset="1200")["id"]  # portada a 1,2 s: con el titular ya visible
             esperar(cid)
         else:
             hijos = []

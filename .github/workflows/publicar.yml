@@ -1,12 +1,10 @@
 name: Publicar en Instagram
 on:
   schedule:
-    # GitHub retrasa a veces horas las ejecuciones programadas (antes salían de madrugada).
-    # Se lanza 4 veces por la tarde; publicar.py solo publica de 18:00 a 23:59 (España) y nunca repite.
-    - cron: "41 16 * * *"     # 17:41 en invierno
-    - cron: "41 17 * * *"     # 18:41
-    - cron: "41 18 * * *"     # 19:41
-    - cron: "41 19 * * *"     # 20:41
+    # GitHub retrasa muchas horas las ejecuciones programadas de este repositorio (de 16:41 a 02:14).
+    # Se lanza cada hora; publicar.py solo publica de 18:00 a 23:59 (España) y nunca repite,
+    # así siempre hay alguna ejecución que cae dentro de la franja.
+    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       fecha:
