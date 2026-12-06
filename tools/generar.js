@@ -141,7 +141,7 @@ window.pizarraPDF = {`;
       if(tipo === 'cobertura'){ pc = pickCob(); if(!pc) tipo = pickSerie() ? 'lectura' : 'jugada'; }
       let spec;
       if(tipo === 'jugada'){ const p = pickJugada(); if(!p) break; usados.jugada.push(p.name); titulo = p.name; const f = p.ficha;
-        const eq = EQUIPOS.find(([k]) => (f.origen || '').includes(k)); const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); spec = {hook: eq ? ['La jugada', eq[1], hl[0] + (hl.length > 1 ? '…' : '')] : hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
+        const eq = EQUIPOS.find(([k]) => (f.origen || '').includes(k)); const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); const corto = p.name.replace(/\s*\([^)]*\)/g, '').replace(/[«»]/g, ''); spec = {hook: eq ? ['La jugada', eq[1]].concat(corto.length <= 18 ? [corto] : []) : hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
         texto = `${p.name} 🏀\n\n${f.busca}${f.defensa ? ' · contra ' + f.defensa.toLowerCase() : ''}.\n\n` + p.notes.slice(1).map((t, k) => `${k + 1}️⃣ ${t}`).join('\n') +
           `\n\n🔑 Claves\n` + (f.claves || []).map(c => '• ' + c).join('\n') + (f.error ? `\n\n⚠️ Error típico: ${f.error}` : '') + (f.origen ? `\n\n📚 ${f.origen}` : '') +
           `\n\n${COMENTA}\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio\n\n${TAGS[p.sit] || ''} ${BASE_TAGS}`;
