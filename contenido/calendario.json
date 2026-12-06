@@ -88,5 +88,257 @@
   "titulo": "Continuación corta ante el 2x1 contra Show",
   "carpeta": "2026-12-04_viernes_reel_cobertura_continuacion_corta_ante_el_2x1_contra_sh",
   "piezas": 1
+ },
+ {
+  "fecha": "2026-12-07",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Saque de fondo «Box»",
+  "carpeta": "2026-12-07_lunes_reel_jugada_saque_de_fondo_box",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-08",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Corte UCLA · ¿Qué harías? Ep. 1",
+  "carpeta": "2026-12-08_martes_reel_lectura_corte_ucla_que_harias_ep_1",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-09",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Un bloqueo y esquina contra Cambio",
+  "carpeta": "2026-12-09_miercoles_reel_cobertura_un_bloqueo_y_esquina_contra_cambio",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-10",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Flex · ¿Qué harías? Ep. 2",
+  "carpeta": "2026-12-10_jueves_reel_lectura_flex_que_harias_ep_2",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-11",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Pick and pop del 4 contra Ice",
+  "carpeta": "2026-12-11_viernes_reel_cobertura_pick_and_pop_del_4_contra_ice",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-12",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Contra zona 2-3: sobrecarga",
+  "carpeta": "2026-12-12_sabado_reel_jugada_contra_zona_2_3_sobrecarga",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-13",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Mano a mano en el codo · ¿Qué harías? Ep. 3",
+  "carpeta": "2026-12-13_domingo_reel_lectura_mano_a_mano_en_el_codo_que_harias_ep_3",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-14",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Ascensor (elevator doors)",
+  "carpeta": "2026-12-14_lunes_reel_jugada_ascensor_elevator_doors",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-15",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Rechazo y sello contra 2x1",
+  "carpeta": "2026-12-15_martes_reel_cobertura_rechazo_y_sello_contra_2x1",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-16",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Transición Carolina · ¿Qué harías? Ep. 4",
+  "carpeta": "2026-12-16_miercoles_reel_lectura_transicion_carolina_que_harias_ep_4",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-17",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Cambio de ángulo (Varejao) contra Show",
+  "carpeta": "2026-12-17_jueves_reel_cobertura_cambio_de_angulo_varejao_contra_show",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Doble drag · ¿Qué harías? Ep. 5",
+  "carpeta": "2026-12-18_viernes_reel_lectura_doble_drag_que_harias_ep_5",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-19",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Puerta atrás desde el poste alto",
+  "carpeta": "2026-12-19_sabado_reel_jugada_puerta_atras_desde_el_poste_alto",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-20",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Iverson a esquina vacía contra Drop",
+  "carpeta": "2026-12-20_domingo_reel_cobertura_iverson_a_esquina_vacia_contra_drop",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-21",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Salida rápida tras canasta",
+  "carpeta": "2026-12-21_lunes_reel_jugada_salida_rapida_tras_canasta",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-22",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Pistol (21) · ¿Qué harías? Ep. 6",
+  "carpeta": "2026-12-22_martes_reel_lectura_pistol_21_que_harias_ep_6",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-23",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Última posesión: 1-4 alto contra Cambio",
+  "carpeta": "2026-12-23_miercoles_reel_cobertura_ultima_posesion_1_4_alto_contra_cambio",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-24",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Zipper · ¿Qué harías? Ep. 7",
+  "carpeta": "2026-12-24_jueves_reel_lectura_zipper_que_harias_ep_7",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Drag con pop a media distancia contra Ice",
+  "carpeta": "2026-12-25_viernes_reel_cobertura_drag_con_pop_a_media_distancia_contra_ic",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-26",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Saque de fondo «Línea»",
+  "carpeta": "2026-12-26_sabado_reel_jugada_saque_de_fondo_linea",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-27",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "lectura",
+  "titulo": "Poste alto lateral · ¿Qué harías? Ep. 8",
+  "carpeta": "2026-12-27_domingo_reel_lectura_poste_alto_lateral_que_harias_ep_8",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "2-3: fijar a la de abajo y lado corto",
+  "carpeta": "2026-12-28_lunes_reel_jugada_2_3_fijar_a_la_de_abajo_y_lado_corto",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-29",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Cuernos: pop del 5 al codo contra 2x1",
+  "carpeta": "2026-12-29_martes_reel_cobertura_cuernos_pop_del_5_al_codo_contra_2x1",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-30",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Ram: bloqueo al bloqueador contra Show",
+  "carpeta": "2026-12-30_miercoles_reel_cobertura_ram_bloqueo_al_bloqueador_contra_show",
+  "piezas": 1
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Bloqueo desde abajo en transición contra Drop",
+  "carpeta": "2026-12-31_jueves_reel_cobertura_bloqueo_desde_abajo_en_transicion_contra",
+  "piezas": 1
+ },
+ {
+  "fecha": "2027-01-01",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Bloqueo directo entre exteriores contra Cambio",
+  "carpeta": "2027-01-01_viernes_reel_cobertura_bloqueo_directo_entre_exteriores_contra_",
+  "piezas": 1
+ },
+ {
+  "fecha": "2027-01-02",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "jugada",
+  "titulo": "Eagle 2: amago y hammer",
+  "carpeta": "2027-01-02_sabado_reel_jugada_eagle_2_amago_y_hammer",
+  "piezas": 1
+ },
+ {
+  "fecha": "2027-01-03",
+  "hora": "20:00",
+  "formato": "reel",
+  "tipo": "cobertura",
+  "titulo": "Saque de banda zipper contra Ice",
+  "carpeta": "2027-01-03_domingo_reel_cobertura_saque_de_banda_zipper_contra_ice",
+  "piezas": 1
  }
 ]
