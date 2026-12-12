@@ -13,7 +13,7 @@ concurrency: contenido
 jobs:
   generar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - name: ¿Hace falta?
@@ -38,6 +38,18 @@ jobs:
           pip install -q piper-tts
           mkdir -p tools/voz
           for f in onnx onnx.json; do curl -sSL -o tools/voz/es_ES-davefx-medium.$f "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.$f"; done
+      - name: Animaciones 3D (Mixamo, cifradas en el repo)
+        if: steps.falta.outputs.si == '1'
+        env:
+          MIXAMO_KEY: ${{ secrets.MIXAMO_KEY }}
+        run: |
+          if [ -n "$MIXAMO_KEY" ]; then
+            mkdir -p tools/3d/three/mixamo
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:MIXAMO_KEY -in tools/3d/mixamo.tar.gz.enc | tar xz -C tools/3d/three/mixamo
+            ls tools/3d/three/mixamo
+          else
+            echo "Sin el secreto MIXAMO_KEY: las lecturas salen en la pizarra 2D."
+          fi
       - name: Generar
         if: steps.falta.outputs.si == '1'
         run: node tools/generar.js ${{ inputs.semanas || '4' }}

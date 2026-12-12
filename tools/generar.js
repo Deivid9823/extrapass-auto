@@ -18,6 +18,10 @@ const EQUIPOS = [['Real Madrid', 'del Real Madrid'], ['Valencia', 'del Valencia'
 const COMENTA = 'Comenta «PIZARRA» y te paso el enlace para abrir esta jugada animada (gratis) 👇';
 const COMENTA_QUIZ = 'Comenta «PIZARRA» y te paso el quiz de esta lectura para tus jugadoras (gratis, sin registro) 👇';
 const WEB = 'https://extra-pass.pages.dev/';
+// Reels 3D: equipaciones (local negro y lima, rival blanco y marino) y cámara base.
+const R3D = {modelo: 'Olivia', kit: 'naranja', style: 'clasico', cam: 'jug', lento: .6, mixamo: true, camCfg: {ahead: 3.0, pull: 0, follow: 3, dist: 14, fov: 50, ang: .5},
+  kits: {local: {shirt: '#161616', trim: '#B6F23A', num: '#B6F23A', short: '#161616', shoe: '#222222', paint: '#1B2A41'},
+         rival: {shirt: '#F2F2EE', trim: '#1B2A41', num: '#1B2A41', short: '#F2F2EE', shoe: '#F2F2F2'}}};
 // Errores claros para la opción incorrecta del quiz (antes salía el final de otra serie y podía parecer válido).
 const ERRORES = ['Parar el bote y esperar', 'Tirar con la defensora encima', 'Pasar atrás y empezar de nuevo', 'Botar hacia la ayuda'];
 const hookLines = (t, max = 17) => { const out = []; let cur = ''; for(const w of t.split(' ')){ const tt = cur ? cur + ' ' + w : w; if(tt.length > max && cur){ out.push(cur); cur = w; } else cur = tt; } if(cur) out.push(cur); return out; };
@@ -145,7 +149,7 @@ window.pizarraPDF = {`;
       if(tipo0 === 'jugada') tipo = 'jugada';
       else { tipo = reelTurn % 2 === 0 ? 'cobertura' : 'lectura'; if(tipo === 'lectura' && !pickSerie()) tipo = 'cobertura'; reelTurn++; }
       if(tipo === 'cobertura'){ pc = pickCob(); if(!pc) tipo = pickSerie() ? 'lectura' : 'jugada'; }
-      let spec;
+      let spec, spec3 = null;
       if(tipo === 'jugada'){ const p = pickJugada(); if(!p) break; usados.jugada.push(p.name); titulo = p.name; const f = p.ficha; enlace = WEB + '#j=' + p.id;
         const eq = EQUIPOS.find(([k]) => (f.origen || '').includes(k)); const hl = hookLines(p.name.replace(/[«»]/g, ''), 18); const corto = p.name.replace(/\s*\([^)]*\)/g, '').replace(/[«»]/g, ''); spec = {hook: eq ? ['La jugada', eq[1]].concat(corto.length <= 18 ? [corto] : []) : hl.length > 2 ? hl.slice(0, 3) : hl.concat([f.defensa && !/Cualquiera/.test(f.defensa) ? 'vs ' + f.defensa.toLowerCase().replace(/^individual.*/, 'individual') : '¿La conoces?']), segments: [{play: p.name}]};
         texto = `${p.name} 🏀\n\n${f.busca}${f.defensa ? ' · contra ' + f.defensa.toLowerCase() : ''}.\n\n` + p.notes.slice(1).map((t, k) => `${k + 1}️⃣ ${t}`).join('\n') +
@@ -170,12 +174,20 @@ window.pizarraPDF = {`;
         usados.ep = (usados.ep || 0) + 1; titulo = `${base} · ¿Qué harías? Ep. ${usados.ep}`;
         spec = {hook: ['¿Y tú qué', 'harías?', `Lecturas · Ep. ${usados.ep}`], quiz: {after: 0, question: 'Si ' + lower(sib[0].read) + '…', options, correct},
           segments: [{play: p0.name, from: 1, to: bA}, {play: sib[0].name, from: bA + 1, numStart: bA + 1}]};
+        const okFin = fin(sib[0]), otro = sib[1] ? `Y si ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.` : '';
+        spec3 = Object.assign({}, R3D, {play: p0.name, cov: null, pausaTras: bA, serie: `LEE LA JUGADA · EP. ${usados.ep}`,
+          hook: ['¿Y tú qué', 'harías?', base], mira: 'Mira la jugada', pregunta: 'Si ' + lower(sib[0].read) + '…', opciones: options, correcta: correct,
+          subRespuesta: `${okFin}. ${otro}`.trim(), finSub: ['y te paso el quiz', 'para tus jugadoras'],
+          voz: {hook: `¿Y tú qué harías? ${base}.`, mira: 'Mira la jugada.', pregunta: `Si ${lower(sib[0].read)}, ¿qué haces? ¿A, B o C?`,
+            respuesta: `${'ABC'[correct]}. ${okFin}. ${otro}`.trim(), cierre: 'Comenta pizarra y te paso el quiz.'}});
         texto = `¿Y tú qué harías? 🤔 Lecturas · Ep. ${usados.ep}\n\n${base}. Si ${lower(sib[0].read)}…\n\n` + options.map((o, j) => `${'ABC'[j]}) ${o}`).join('\n') +
           `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\n${EQUIPO}\n\nY si ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.\n\n${COMENTA_QUIZ}` +
           (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
       mk();
-      const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(spec));
-      execFileSync('node', [path.join(__dirname, 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1;
+      // Lecturas en 3D (jugadoras animadas) si están las animaciones de Mixamo; si no, la pizarra 2D de siempre.
+      const r3 = spec3 && fs.existsSync(path.join(__dirname, '3d', 'three', 'mixamo', 'Olivia.fbx'));
+      const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(r3 ? spec3 : spec));
+      execFileSync('node', [path.join(__dirname, r3 ? 'reel3d.js' : 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1;
     } else {
       let slides = [];
       if(tipo === 'lectura' && !pickSerie()) tipo = 'jugada';

@@ -1,3 +1,6 @@
 node_modules/
 ESTADO.md
 tools/voz/
+
+# animaciones de Mixamo descifradas (no se pueden redistribuir sueltas)
+tools/3d/three/mixamo/
