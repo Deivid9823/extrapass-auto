@@ -2,7 +2,15 @@
  "jugada": [
   "Pasar y cortar",
   "Contraataque en tres calles",
-  "Saque de fondo «Box»"
+  "Saque de fondo «Box»",
+  "Contra zona 2-3: sobrecarga",
+  "Ascensor (elevator doors)",
+  "Puerta atrás desde el poste alto",
+  "Salida rápida tras canasta",
+  "Saque de fondo «Línea»",
+  "2-3: fijar a la de abajo y lado corto",
+  "Eagle 2: amago y hammer",
+  "Mano a mano"
  ],
  "cobertura": [
   "Cuernos con bloqueo directo|blitz",
@@ -15,7 +23,17 @@
   "eagle-t1",
   "miller-131",
   "122-lc",
-  "ucla-t3"
+  "ucla-t3",
+  "flex-t3",
+  "dho-t3",
+  "carolina-t4",
+  "drag2-t4",
+  "pistol-t4",
+  "zipper-t4",
+  "pinch-t5",
+  "indirecto-t6",
+  "extra-t6",
+  "poste-t6"
  ],
  "reel": [
   "Cuernos con bloqueo directo|blitz",
@@ -27,8 +45,28 @@
   "Bloqueo directo en transición (drag)|blitz",
   "serie:122-lc",
   "Continuación corta ante el 2x1|show",
-  "serie:ucla-t3"
+  "serie:ucla-t3",
+  "Un bloqueo y esquina|ice",
+  "serie:flex-t3",
+  "Pick and pop del 4|blitz",
+  "serie:dho-t3",
+  "Rechazo y sello|show",
+  "serie:carolina-t4",
+  "Cambio de ángulo (Varejao)|drop",
+  "serie:drag2-t4",
+  "Iverson a esquina vacía|switch",
+  "serie:pistol-t4",
+  "Última posesión: 1-4 alto|ice",
+  "serie:zipper-t4",
+  "Drag con pop a media distancia|blitz",
+  "serie:pinch-t5",
+  "Cuernos: pop del 5 al codo|show",
+  "serie:indirecto-t6",
+  "Ram: bloqueo al bloqueador|drop",
+  "serie:extra-t6",
+  "Bloqueo desde abajo en transición|switch",
+  "serie:poste-t6"
  ],
- "ultimo": "2026-12-12",
- "ep": 1
+ "ultimo": "2027-01-09",
+ "ep": 11
 }
