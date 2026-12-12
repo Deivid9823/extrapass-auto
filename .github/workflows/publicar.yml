@@ -1,9 +1,8 @@
 name: Publicar en Instagram
 on:
   schedule:
-    # GitHub retrasa muchas horas las ejecuciones programadas de este repositorio (de 16:41 a 02:14).
-    # Se lanza cada hora; publicar.py solo publica de 18:00 a 23:59 (España) y nunca repite,
-    # así siempre hay alguna ejecución que cae dentro de la franja.
+    # GitHub solo ejecuta unas pocas de estas al día y a horas al azar. publicar.py publica
+    # un post al día (el más antiguo pendiente) en la primera ejecución entre 8:00 y 23:59 (España).
     - cron: "23 * * * *"
   workflow_dispatch:
     inputs:

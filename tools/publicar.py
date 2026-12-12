@@ -22,7 +22,8 @@ if not IG_USER_ID and _idf.exists():
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
 PRUEBA = os.environ.get("PRUEBA") == "1"
-DESDE = int(os.environ.get("DESDE_HORA", "18"))
+DESDE = int(os.environ.get("DESDE_HORA", "8"))
+COLA_DESDE = "2026-12-07"  # lo anterior era del formato viejo: no se recupera
 
 
 def api(method, path, _quiet=False, **params):
@@ -76,23 +77,30 @@ def main():
     print(f"Cuenta: @{me.get('username')}")
     ahora = datetime.datetime.now(ZoneInfo("Europe/Madrid"))
     hoy = os.environ.get("FECHA") or ahora.date().isoformat()
-    # GitHub retrasa a veces horas las ejecuciones programadas: solo se publica de 18:00 a 23:59 (hora de España).
-    # Así nunca sale un post de madrugada; el workflow se lanza varias veces por la tarde por si alguna se retrasa.
+    # GitHub solo llega a lanzar unas 3 ejecuciones al día y a horas al azar: se publica de 8:00 a 23:59 (España),
+    # nunca de madrugada, y la primera ejecución del día que caiga en esa franja publica.
     if not os.environ.get("FECHA") and not PRUEBA and not (DESDE <= ahora.hour <= 23):
         print(f"Son las {ahora:%H:%M} en España: fuera de la franja de publicación ({DESDE}:00-23:59).")
         return
     cal = json.loads((CONT / "calendario.json").read_text(encoding="utf-8"))
     pubf = CONT / "publicados.json"
     pub = json.loads(pubf.read_text(encoding="utf-8")) if pubf.exists() else {}
-    items = [x for x in cal if x["fecha"] == hoy and x["carpeta"] not in pub]
-    if not items and not os.environ.get("FECHA"):
-        # Recuperación: si GitHub se saltó un día, publica lo pendiente de los 2 días anteriores,
-        # de uno en uno (una pieza por ejecución horaria) para no soltar dos posts a la vez.
-        desde = (datetime.date.fromisoformat(hoy) - datetime.timedelta(days=2)).isoformat()
-        atras = sorted((x for x in cal if desde <= x["fecha"] < hoy and x["carpeta"] not in pub), key=lambda x: x["fecha"])
-        if atras:
-            print(f"Recupero un post atrasado del {atras[0]['fecha']}.")
-            items = atras[:1]
+    if os.environ.get("FECHA"):
+        items = [x for x in cal if x["fecha"] == hoy and x["carpeta"] not in pub]
+    else:
+        # Cola: un post al día, el más antiguo que quede pendiente. Si GitHub se salta días
+        # (sus ejecuciones programadas llegan con horas de retraso), no se pierde nada ni se
+        # rompe el orden de los episodios: simplemente se corre la cola.
+        def dia_madrid(v):
+            t = datetime.datetime.fromisoformat(v["publicado"].replace("Z", "+00:00"))
+            return t.astimezone(ZoneInfo("Europe/Madrid")).date().isoformat()
+        if any(isinstance(v, dict) and v.get("publicado") and dia_madrid(v) == hoy for v in pub.values()):
+            print(f"Hoy ({hoy}) ya se ha publicado: el siguiente sale mañana.")
+            return
+        pend = sorted((x for x in cal if COLA_DESDE <= x["fecha"] <= hoy and x["carpeta"] not in pub), key=lambda x: x["fecha"])
+        if pend and pend[0]["fecha"] < hoy:
+            print(f"Cola atrasada: publico el del {pend[0]['fecha']} ({len(pend)} pendientes).")
+        items = pend[:1]
     if not items:
         print(f"Hoy ({hoy}) no hay nada pendiente.")
         return
