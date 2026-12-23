@@ -5,7 +5,7 @@
 window.__mx = (() => {
   const T = THREE, B = 'https://cdn.jsdelivr.net/npm/three@0.147.0/mixamo/';
   const FILES = {idle: 'Breathing Idle', jog: 'Jog Forward', run: 'Run', drib: 'Dribble', gk: 'Goalkeeper Idle', side: 'Goalkeeper Sidestep',
-    strafeL: 'Left Strafe', back: 'Running Backward', catch: 'Receiver Catch', throw: 'Throw'};
+    strafeL: 'Left Strafe', back: 'Running Backward', throw: 'Throw'};
   const LOWER = /Hips|UpLeg|Leg|Foot|Toe/;
   const SKIN = ['#8D5A3B', '#C68E68', '#E5B898', '#6B4228', '#D9A17E'], HAIR = ['#1B1410', '#3A2618', '#5C3A1E', '#1B1410', '#B48A54'];
   let base = null, dribMins = null; const clips = {};
@@ -90,6 +90,7 @@ window.__mx = (() => {
     trap: {R: [[-.25, .5, .83], [-.05, .93, .36]], L: [[.25, .5, .83], [.05, .93, .36]]},    // manos arriba cerrando el pase
     help: {R: [[-.25, -.9, .35], [-.05, -.5, .86]], L: [[.25, -.9, .35], [.1, -.35, .93]]},  // brazos sueltos, listas
     hold: {R: [[-.28, -.75, .6], [.62, .2, .76]], L: [[.28, -.75, .6], [-.62, .2, .76]]},    // balón al pecho
+    recv: {R: [[-.22, -.3, .93], [.12, .18, .97]], L: [[.22, -.3, .93], [-.12, .18, .97]]},   // manos al frente para recibir
     set:  {R: [[-.25, .15, .95], [.15, .95, .25]], L: [[.32, .05, .95], [-.35, .9, .25]]},   // armado del tiro
     rel:  {R: [[-.08, .93, .36], [0, .97, .25]], L: [[.25, .7, .66], [-.2, .9, .38]]}};      // soltar
   function arms(x, pose, w, t){
@@ -107,7 +108,7 @@ window.__mx = (() => {
     const legs = () => { if(sp > 3.6){ W.runL = 1; ts.runL = Math.min(1.4, sp/4.6); } else if(sp > .6){ W.jogL = 1; ts.jogL = Math.min(1.4, Math.max(.6, sp/2.8)); } else W.gkL = 1; };
     if(!x.def){
       if(st.mode === 'drib'){ if(sp > .7){ W.dribU = 1; legs(); } else W.drib = 1; }
-      else if(st.mode === 'catch') W.catch = 1;
+      else if(st.mode === 'catch'){ W.idleU = 1; legs(); pose = 'recv'; }   // «Receiver Catch» es una recepción en plancha: aquí, de pie
       else if(st.mode === 'pass') W.throw = 1;
       else if(st.mode === 'shot'){ W.idle = 1; pose = (st.q || 0) < .42 ? 'set' : 'rel'; }
       else if(st.mode === 'hold'){ W.idleU = 1; W.gkL = 1; ts.gkL = .5; pose = 'hold'; }

@@ -22,15 +22,7 @@
   "flex-t3",
   "dho-t3",
   "carolina-t4",
-  "drag2-t4",
-  "pistol-t4",
-  "zipper-t4",
-  "pinch-t5",
-  "indirecto-t6",
-  "extra-t6",
-  "poste-t6",
-  "negado-t6",
-  "fondo-t6"
+  "drag2-t4"
  ],
  "reel": [
   "Cuernos con bloqueo directo|blitz",
@@ -51,29 +43,8 @@
   "serie:carolina-t4",
   "Cambio de ángulo (Varejao)|drop",
   "serie:drag2-t4",
-  "Iverson a esquina vacía|switch",
-  "serie:pistol-t4",
-  "Última posesión: 1-4 alto|switch",
-  "serie:zipper-t4",
-  "Drag con pop a media distancia|ice",
-  "serie:pinch-t5",
-  "Cuernos: pop del 5 al codo|blitz",
-  "serie:indirecto-t6",
-  "Ram: bloqueo al bloqueador|show",
-  "serie:extra-t6",
-  "Bloqueo desde abajo en transición|drop",
-  "serie:poste-t6",
-  "Bloqueo directo entre exteriores|switch",
-  "serie:negado-t6",
-  "Saque de banda zipper|ice",
-  "serie:fondo-t6",
-  "Spain pick and roll|blitz",
-  "Cuernos con bloqueo directo|show",
-  "Bloqueo directo central|drop",
-  "Bloqueo directo con esquina vacía|switch",
-  "Bloqueo directo en transición (drag)|ice",
-  "Continuación corta ante el 2x1|blitz"
+  "Iverson a esquina vacía|switch"
  ],
- "ultimo": "2027-01-14",
- "ep": 13
+ "ultimo": "2026-12-24",
+ "ep": 5
 }
