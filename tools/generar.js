@@ -12,7 +12,7 @@ const MARCA = path.join(__dirname, 'marca');
 const SEMANAS = +(process.argv[2] || 4);
 const HORA = '20:00';
 // 5 reels por semana: los reels llegan a gente nueva; los carruseles casi no se ven.
-const PLAN = {1: ['reel', 'jugada'], 2: ['reel', null], 3: ['reel', null], 4: ['reel', null], 5: ['reel', null], 6: ['reel', 'jugada'], 0: ['reel', null]};
+const PLAN = {1: ['reel', null], 2: ['reel', null], 3: ['reel', null], 4: ['reel', null], 5: ['reel', null], 6: ['reel', null], 0: ['reel', null]}; // desde el 25/12: sin jugadas sueltas (mediana 224 vistas); coberturas y lecturas, un día cada una
 // Equipos y entrenadores que salen en las fichas: el titular del reel los nombra ("La jugada de los Warriors").
 const EQUIPOS = [['Real Madrid', 'del Real Madrid'], ['Valencia', 'del Valencia'], ['Celtics', 'de los Celtics'], ['Warriors', 'de los Warriors'], ['Spurs', 'de los Spurs'], ['Grizzlies', 'de los Grizzlies'], ['Suns', 'de los Suns'], ['Princeton', 'de Princeton']];
 const COMENTA = 'Comenta «PIZARRA» y te paso el enlace para abrir esta jugada animada (gratis) 👇';
@@ -134,7 +134,9 @@ window.pizarraPDF = {`;
   const covOrder = Object.keys(COV);
   let covPtr = usados.cobertura.length + usados.reel.length;
   const pickCob = () => { for(let t = 0; t < covOrder.length; t++){ const c = covOrder[(covPtr + t) % covOrder.length];
-      const p = L.find(p => p.pnr && !p.serie && !usado(p.name)); if(p){ covPtr = (covPtr + t + 1) % covOrder.length; return [p, c]; } } return null; };
+      // Primero jugadas sin usar; cuando se acaban, la misma jugada contra otra defensa (la que lleve más tiempo sin salir).
+      const ya = p => usados.reel.includes(p.name + '|' + c) || usados.cobertura.includes(p.name + '|' + c), ult = p => usados.reel.map(u => u.split('|')[0]).lastIndexOf(p.name);
+      const pnr = L.filter(p => p.pnr && !p.serie), p = pnr.find(p => !usado(p.name)) || pnr.filter(p => !ya(p)).sort((a, b) => ult(a) - ult(b))[0]; if(p){ covPtr = (covPtr + t + 1) % covOrder.length; return [p, c]; } } return null; };
   const series = [...new Set(L.filter(p => p.serie).map(p => p.serie))];
   const pickSerie = () => series.find(s => !usados.lectura.includes(s));
 
@@ -142,7 +144,7 @@ window.pizarraPDF = {`;
   let reelTurn = usados.reel.length;
   for(const d of fechas()){
     const [formato, tipo0] = PLAN[d.getUTCDay()];
-    let tipo = tipo0, titulo = '', texto = '', piezas = 0, dir, enlace = '';
+    let tipo = tipo0, titulo = '', texto = '', piezas = 0, dir, enlace = '', estilo = '2D';
     const mk = () => { dir = path.join(OUT, `${fecha(d)}_${DIA_TXT[d.getUTCDay()]}_${formato}_${tipo}_${slug(titulo)}`); fs.mkdirSync(dir, {recursive: true}); };
     if(formato === 'reel'){
       let pc = null;
@@ -184,10 +186,10 @@ window.pizarraPDF = {`;
           `\n\nComenta A, B o C 👇 La respuesta está en el vídeo.\n\n${EQUIPO}\n\nY si ${lower(sib[1].read)}: ${lower(fin(sib[1]))}.\n\n${COMENTA_QUIZ}` +
           (p0.ficha.origen ? `\n\n📚 ${p0.ficha.origen}` : '') + `\n\nLa pizarra donde la defensa reacciona: beta gratis en la bio 🏀\n\n${TAGS[p0.sit] || ''} ${BASE_TAGS}`; }
       mk();
-      // Lecturas en 3D (jugadoras animadas) si están las animaciones de Mixamo; si no, la pizarra 2D de siempre.
-      const r3 = spec3 && fs.existsSync(path.join(__dirname, '3d', 'three', 'mixamo', 'Olivia.fbx'));
+      // Prueba 2D contra 3D (23/12/2026): episodios pares en 3D, impares en la pizarra 2D. Para quitar el 3D: cambiar la condición por false.
+      const r3 = spec3 && usados.ep % 2 === 0 && fs.existsSync(path.join(__dirname, '3d', 'three', 'mixamo', 'Olivia.fbx'));
       const sf = path.join(dir, 'reel.json'); fs.writeFileSync(sf, JSON.stringify(r3 ? spec3 : spec));
-      execFileSync('node', [path.join(__dirname, r3 ? 'reel3d.js' : 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1;
+      execFileSync('node', [path.join(__dirname, r3 ? 'reel3d.js' : 'reel.js'), sf, path.join(dir, 'reel.mp4')], {stdio: 'inherit'}); fs.unlinkSync(sf); piezas = 1; if(r3) estilo = '3D';
     } else {
       let slides = [];
       if(tipo === 'lectura' && !pickSerie()) tipo = 'jugada';
@@ -228,7 +230,7 @@ window.pizarraPDF = {`;
     }
     fs.writeFileSync(path.join(dir, 'texto.txt'), corta(texto) + '\n');
     if(enlace) fs.writeFileSync(path.join(dir, 'enlace.txt'), enlace + '\n');
-    calendario.push({fecha: fecha(d), hora: HORA, formato, tipo, titulo, carpeta: path.basename(dir), piezas, enlace});
+    calendario.push({fecha: fecha(d), hora: HORA, formato, tipo, titulo, carpeta: path.basename(dir), piezas, enlace, estilo});
     usados.ultimo = fecha(d);
     fs.writeFileSync(usadosF, JSON.stringify(usados, null, 1)); fs.writeFileSync(calF, JSON.stringify(calendario, null, 1));
     console.log('✓', path.basename(dir));

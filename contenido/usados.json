@@ -5,12 +5,7 @@
   "Saque de fondo «Box»",
   "Contra zona 2-3: sobrecarga",
   "Ascensor (elevator doors)",
-  "Puerta atrás desde el poste alto",
-  "Salida rápida tras canasta",
-  "Saque de fondo «Línea»",
-  "2-3: fijar a la de abajo y lado corto",
-  "Eagle 2: amago y hammer",
-  "Mano a mano"
+  "Puerta atrás desde el poste alto"
  ],
  "cobertura": [
   "Cuernos con bloqueo directo|blitz",
@@ -27,13 +22,7 @@
   "flex-t3",
   "dho-t3",
   "carolina-t4",
-  "drag2-t4",
-  "pistol-t4",
-  "zipper-t4",
-  "pinch-t5",
-  "indirecto-t6",
-  "extra-t6",
-  "poste-t6"
+  "drag2-t4"
  ],
  "reel": [
   "Cuernos con bloqueo directo|blitz",
@@ -54,19 +43,8 @@
   "serie:carolina-t4",
   "Cambio de ángulo (Varejao)|drop",
   "serie:drag2-t4",
-  "Iverson a esquina vacía|switch",
-  "serie:pistol-t4",
-  "Última posesión: 1-4 alto|ice",
-  "serie:zipper-t4",
-  "Drag con pop a media distancia|blitz",
-  "serie:pinch-t5",
-  "Cuernos: pop del 5 al codo|show",
-  "serie:indirecto-t6",
-  "Ram: bloqueo al bloqueador|drop",
-  "serie:extra-t6",
-  "Bloqueo desde abajo en transición|switch",
-  "serie:poste-t6"
+  "Iverson a esquina vacía|switch"
  ],
- "ultimo": "2027-01-09",
- "ep": 11
+ "ultimo": "2026-12-24",
+ "ep": 5
 }
