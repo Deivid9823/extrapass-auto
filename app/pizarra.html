@@ -1074,7 +1074,7 @@ const T6 = [
         {mv:{o2:[52,34,"cut"]},dd:{1:[34,26]},note:"Su defensora la persigue por detrás: el 2 hace rizo hacia el aro, pegada al bloqueo."},
         {ball:"o2",mv:{o2:[64,24,"cut"]},note:"Pase al 2 en el rizo: entrada a canasta."}],"Aro"],
       ["abrirse a la esquina","Su defensora se anticipa por delante del bloqueo",[
-        {mv:{o2:[10,22,"cut"]},dd:{1:[38,40]},note:"Su defensora se anticipa por delante: el 2 se abre hacia la esquina y queda libre."},
+        {mv:{o2:[7,20,"cut"]},dd:{1:[38,40]},note:"Su defensora se anticipa por delante: el 2 se abre hacia la esquina y queda libre."},
         {ball:"o2",note:"Pase al 2 abierta en la esquina: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Bloqueo indirecto · "+k,"Ataque posicional",{o1:[75,100],o2:[24,14],o4:[40,46],o3:[126,72],o5:[100,22]},"o1",[
     {mv:{o4:[30,30,"screen"]},note:"El 4 baja a bloquear para el 2, que espera abajo (bloqueo indirecto)."}].concat(tail),"El 2 abajo y el 4 arriba en el lado izquierdo."),
     F("Individual","Rizo al aro o triple en la esquina, según por dónde pase la defensora","Bloqueo indirecto en el lado izquierdo",
@@ -1136,7 +1136,78 @@ const T6 = [
       "Penetrar mirando solo el aro y chocar con la ayuda.",
       "Penetración por la línea de fondo y lectura de la ayuda, concepto clásico."), ["t6"]), "Ataque posicional", fin, {serie:"fondo-t6", branchAt:1, read:rd})),
 ];
-const ALL = BASE.concat(EXTRA, T1, T2, T3, T4, T5, T6);
+/* ===== tanda 7: cinco lecturas clásicas más («¿Qué harías?») ===== */
+const T7 = [
+  /* --- usar o rechazar el bloqueo directo --- */
+  ...[["usar el bloqueo","Su defensora la sigue pegada, por detrás del bloqueo",[
+        {mv:{o1:[84,58,"drib"],o5:[104,48,"cut"]},dd:{0:[100,76],4:[92,72]},note:"Su defensora la sigue por detrás: el 1 sale pegada al bloqueo hacia el centro."},
+        {mv:{o1:[78,26,"drib"],o5:[112,40,"cut"]},dd:{0:[96,44],4:[82,50]},note:"Con la defensora a la espalda, el 1 entra hasta el aro."}],"Aro"],
+      ["rechazar el bloqueo","Su defensora se adelanta para cortarle el bloqueo",[
+        {mv:{o1:[128,46,"drib"],o5:[84,72,"cut"]},dd:{0:[98,84]},note:"Su defensora se adelanta al bloqueo: el 1 cambia de mano y sale por el lado contrario."},
+        {mv:{o1:[90,20,"drib"]},note:"El 1 ataca el aro por la línea de fondo antes de que llegue la ayuda."}],"Aro"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Bloqueo directo lateral · "+k,"Bloqueo directo",{o1:[116,86],o5:[84,56],o2:[24,72],o3:[60,100],o4:[8,10]},"o1",[
+    {mv:{o5:[106,80,"screen"]},note:"El 5 sube a bloquear para el 1: la invita a salir hacia el centro."}].concat(tail),"Balón en el lado derecho, con la esquina derecha vacía."),
+    F("Individual","Entrada al aro por el lado que deja libre su defensora","Bloqueo directo lateral con la esquina vacía",
+      ["El 1 espera al bloqueo y mira a su defensora, no al 5.","Si rechaza, el cambio de mano es seco y hacia el aro.","El 5 se aparta en cuanto ve por qué lado sale el 1."],
+      k === "usar el bloqueo" ? "Si su defensora se adelanta al bloqueo, el 1 lo rechaza y ataca la línea de fondo." : "Si su defensora la sigue por detrás, el 1 usa el bloqueo hacia el centro.",
+      "Decidir el lado antes de que llegue el bloqueo.",
+      "Usar o rechazar el bloqueo directo, concepto clásico."), ["t7"]), "Ataque posicional", fin, {serie:"rechazar-t7", branchAt:1, read:rd})),
+  /* --- pasar y cortar: por delante o por detrás --- */
+  ...[["corte por delante","Su defensora se queda quieta tras el pase",[
+        {mv:{o1:[58,46,"cut"]},dd:{0:[86,78]},note:"Su defensora se queda quieta: el 1 corta por delante, entre ella y el balón."},
+        {ball:"o2",mv:{o1:[66,22,"cut"]},dd:{0:[74,46],3:[36,24]},note:"El 1 sigue hasta el aro con la defensora a la espalda."},
+        {ball:"o1",dd:{0:[74,40],3:[38,24]},note:"Devolución del 2: canasta fácil."}],"Aro"],
+      ["corte por detrás","Su defensora salta hacia el balón",[
+        {mv:{o1:[90,52,"cut"]},dd:{0:[60,80]},note:"Su defensora salta hacia el balón: el 1 corta por detrás, por donde no la ve."},
+        {ball:"o2",mv:{o1:[84,22,"cut"]},dd:{0:[64,50],4:[114,24]},note:"El 1 llega sola al aro por el lado contrario al balón."},
+        {ball:"o1",dd:{0:[66,42],4:[110,24]},note:"Pase por encima del 2: canasta fácil."}],"Aro"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Pasar y cortar · "+k,"Ataque posicional",{o1:[75,100],o2:[24,72],o3:[128,76],o4:[8,10],o5:[142,10]},"o1",[
+    {ball:"o2",note:"El 1 pasa al 2 en el ala y mira qué hace su defensora."}].concat(tail),"Cinco abiertas, balón arriba."),
+    F("Individual","Canasta en el corte tras pasar","Cinco abiertas",
+      ["Tras pasar, el 1 no se queda mirando: corta siempre.","El primer paso engaña hacia el lado contrario al corte.","El 2 pasa en cuanto el 1 gana la posición, sin botar antes."],
+      k === "corte por delante" ? "Si su defensora salta hacia el balón, el 1 corta por detrás." : "Si su defensora se queda quieta, el 1 corta por delante.",
+      "Pasar y quedarse parada.",
+      "Pasar y cortar («give and go»), concepto clásico."), ["t7"]), "Ataque posicional", fin, {serie:"pasarycortar-t7", branchAt:1, read:rd})),
+  /* --- bloqueo de espaldas: cortar o abrirse --- */
+  ...[["corte al aro","Su defensora choca con el bloqueo",[
+        {mv:{o3:[94,22,"cut"]},dd:{2:[122,60]},note:"Su defensora choca con el bloqueo: el 3 corta al aro."},
+        {ball:"o3",note:"Pase bombeado del 1: canasta fácil."}],"Aro"],
+      ["abrirse al triple","Cambian: la defensora del 4 se va con la que corta",[
+        {mv:{o3:[92,20,"cut"],o4:[128,76,"cut"]},dd:{2:[108,48],3:[88,30]},note:"Cambian: la defensora del 4 se va con el 3 y el 4 se abre."},
+        {ball:"o4",dd:{2:[104,44],3:[88,30]},note:"Pase al 4, sola en el ala: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Bloqueo de espaldas · "+k,"Ataque posicional",{o1:[75,100],o3:[126,72],o4:[100,40],o2:[24,72],o5:[8,10]},"o1",[
+    {mv:{o4:[116,58,"screen"]},note:"El 4 sube a bloquear por la espalda a la defensora del 3."}].concat(tail),"El 4 en el codo derecho, el 3 en el ala."),
+    F("Individual","Canasta en el corte o triple de la que bloquea","Cuatro fuera y una en el codo",
+      ["El bloqueo se pone donde la defensora no lo ve venir.","El 3 espera quieta y corta pegada al bloqueo.","La que bloquea se abre siempre: si cambian, es la que queda sola."],
+      k === "corte al aro" ? "Si cambian, el 4 se abre al triple." : "Si no cambian, el 3 llega sola al aro.",
+      "Cortar antes de que el bloqueo esté puesto.",
+      "Bloqueo de espaldas y salida de la que bloquea, concepto clásico."), ["t7"]), "Ataque posicional", fin, {serie:"espaldas-t7", branchAt:1, read:rd})),
+  /* --- atacar el cierre: penetrar o tirar --- */
+  ...[["penetrar","El cierre llega corriendo, sin frenar",[
+        {mv:{o2:[42,40,"drib"]},dd:{1:[18,84]},note:"El cierre llega corriendo: el 2 finta el tiro y la deja pasar de largo."},
+        {mv:{o2:[62,22,"drib"]},note:"Entrada al aro con la defensora ya superada."}],"Aro"],
+      ["tirar","El cierre se queda corto, lejos de la tiradora",[
+        {mv:{o1:[88,102,"cut"]},dd:{1:[46,56]},note:"El cierre se queda corto: el 2 tiene los pies preparados."},
+        {dd:{1:[44,56]},note:"Tiro sin bote: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Atacar el cierre · "+k,"Ataque posicional",{o3:[126,72],o1:[75,100],o2:[20,74],o4:[142,10],o5:[104,30]},"o3",[
+    {ball:"o2",note:"Pase cruzado del 3 al 2, sola en el lado contrario: su defensora sale a cerrar."}].concat(tail),"Balón en el ala derecha, el 2 espera en el lado contrario."),
+    F("Individual","Triple o entrada según cómo llegue el cierre","Cuatro fuera y una dentro",
+      ["El 2 recibe con las rodillas flexionadas y las manos listas.","Mira los pies de la defensora: si vienen lanzados, penetra.","La decisión se toma antes de recibir, no después de botar."],
+      k === "penetrar" ? "Si el cierre se queda corto, tiro sin bote." : "Si el cierre llega lanzado, finta y penetración.",
+      "Recibir, parar y dejar que la defensa se coloque.",
+      "Atacar el cierre («closeout»), concepto clásico."), ["t7"]), "Ataque posicional", fin, {serie:"cierre-t7", branchAt:1, read:rd})),
+  /* --- lado débil: corte a la espalda o pase cruzado --- */
+  ...[["corte a la espalda","Su defensora solo mira el balón",[
+        {mv:{o2:[46,30,"cut"]},dd:{1:[50,60]},note:"Su defensora solo mira el balón: el 2 corta a su espalda."},
+        {mv:{o2:[62,20,"cut"]},dd:{1:[58,52],3:[38,12]},note:"El 2 aparece bajo el aro sin que la vean."},
+        {ball:"o2",dd:{1:[60,46],3:[42,14]},note:"Pase del 3: canasta fácil."}],"Aro"],
+      ["pase cruzado","Su defensora se mete en la pintura a ayudar",[
+        {mv:{o2:[14,62,"cut"]},dd:{1:[62,40]},note:"Su defensora se mete en la pintura: el 2 se separa todavía más."},
+        {ball:"o2",dd:{1:[46,50]},note:"Pase cruzado del 3 al 2: triple."}],"Triple"]].map(([k, rd, tail, fin]) => tag1(extra(mk("Lado débil · "+k,"Ataque posicional",{o1:[75,100],o3:[126,72],o2:[24,72],o4:[8,10],o5:[142,10]},"o1",[
+    {ball:"o3",note:"El 1 pasa al 3: el 2 queda en el lado débil, lejos del balón."}].concat(tail),"Cinco abiertas, balón arriba."),
+    F("Individual","Canasta a la espalda o triple del lado débil","Cinco abiertas",
+      ["Lejos del balón también se juega: el 2 mira la cabeza de su defensora.","Si le ve la nuca, corta.","Si la ve metida en la pintura, se separa para el pase cruzado."],
+      k === "corte a la espalda" ? "Si su defensora se mete en la pintura, pase cruzado al 2." : "Si su defensora solo mira el balón, corte a su espalda.",
+      "Quedarse quieta en el lado débil esperando el balón.",
+      "Lectura del lado débil (corte a la espalda o pase cruzado), concepto clásico."), ["t7"]), "Ataque posicional", fin, {serie:"debil-t7", branchAt:1, read:rd})),
+];
+const ALL = BASE.concat(EXTRA, T1, T2, T3, T4, T5, T6, T7);
 /* finalización fijada a mano donde la geometría engaña */
 const FIN_FIX = {"Cuernos con bloqueo directo":"Aro","Bloqueo directo con esquina vacía":"Aro","Continuación corta ante el 2x1":"Aro","Mano a mano":"Aro","Iverson · bloqueo directo y continuación":"Aro",
   "Split":"Aro","Chicago":"Aro","Contraataque en tres calles":"Aro","Saque de banda ATO":"Aro","Iverson · pase al centro":"Media distancia","Contra zona 2-3: sobrecarga":"Media distancia"};
