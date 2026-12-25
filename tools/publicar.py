@@ -60,6 +60,11 @@ def esperar(cid):
     sys.exit(f"Instagram tarda demasiado en procesar {cid}")
 
 
+def ya_subido(texto, recientes):
+    """id del post reciente con el mismo texto: se subió, pero su registro no llegó a guardarse en GitHub."""
+    return next((m["id"] for m in recientes if (m.get("caption") or "").strip() == texto), None)
+
+
 def main():
     if not TOKEN or not BASE:
         sys.exit("Faltan IG_TOKEN o BASE_URL")
@@ -118,6 +123,12 @@ def main():
         print(f"{it['fecha']} · {it['formato']} · {it['titulo']} · {len(urls)} archivo(s)")
         if PRUEBA:
             print("PRUEBA=1: no se publica.")
+            continue
+        previo = ya_subido(texto, (api("GET", f"{uid}/media", _quiet=True, fields="id,caption", limit="5") or {}).get("data", []))
+        if previo:
+            print(f"Ya estaba en Instagram ({previo}): solo lo apunto.")
+            pub[it["carpeta"]] = {"media_id": previo, "publicado": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+            pubf.write_text(json.dumps(pub, indent=1, ensure_ascii=False), encoding="utf-8")
             continue
         if it["formato"] == "reel":
             cid = api("POST", f"{uid}/media", media_type="REELS", video_url=urls[0], caption=texto, share_to_feed="true", thumb_offset="1200")["id"]  # portada a 1,2 s: con el titular ya visible

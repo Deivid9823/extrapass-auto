@@ -1,7 +1,6 @@
 name: Renovar token de Instagram
+# IG_TOKEN es permanente: esto solo hace falta, a mano, si algún día se cambia por uno de 60 días.
 on:
-  schedule:
-    - cron: "0 7 * * 1"       # cada lunes
   workflow_dispatch:
 permissions:
   contents: read

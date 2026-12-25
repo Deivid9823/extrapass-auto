@@ -59,4 +59,7 @@ jobs:
           git config user.name "extrapass-bot"
           git config user.email "extrapass-bot@users.noreply.github.com"
           git add contenido
-          git diff --cached --quiet || (git commit -m "Contenido nuevo para Instagram" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Contenido nuevo para Instagram"
+          # Otro proceso puede haber subido algo mientras tanto: se reintenta, que generar tarda horas y en medio se publica.
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep $((i * 5)); done; exit 1

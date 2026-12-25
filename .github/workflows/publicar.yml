@@ -34,8 +34,12 @@ jobs:
           PRUEBA: ${{ inputs.prueba && '1' || '0' }}
         run: python tools/publicar.py
       - name: Guardar registro
+        if: always()
         run: |
           git config user.name "extrapass-bot"
           git config user.email "extrapass-bot@users.noreply.github.com"
           git add contenido/publicados.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "Publicado en Instagram" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Publicado en Instagram"
+          # Otro proceso puede haber subido algo mientras tanto: se reintenta, que perder el registro repetiría el post.
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep $((i * 5)); done; exit 1
